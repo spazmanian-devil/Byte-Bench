@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Builder Training</title>
+    <style>
+        :root {
+            --bg-dark: #070d11;
+            --panel-bg: #0e1922;
+            --panel-border: #1e3a4c;
+            --accent-teal: #00e5ff;
+            --accent-dim: #005f73;
+            --text-main: #e0f2fe;
+            --text-muted: #7dd3fc;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --gold: #facc15;
+            --gold-bright: #fde047;
+            --gold-glow: rgba(250, 204, 21, 0.35);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace, system-ui, -apple-system;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 520px;
+            background: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 229, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid var(--panel-border);
+            font-size: 14px;
+        }
+
+        .round-indicator {
+            color: var(--text-muted);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .score-display {
+            color: var(--accent-teal);
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .dashboard {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px;
+            background: #04080a;
+            border-bottom: 1px solid var(--panel-border);
+            font-size: 12px;
+        }
+
+        .heat-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-grow: 1;
+            margin-right: 15px;
+        }
+
+        .heat-label {
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .heat-bar-bg {
+            flex-grow: 1;
+            height: 10px;
+            background: #1e293b;
+            border: 1px solid var(--panel-border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .heat-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-teal);
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .controls-right {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: var(--panel-border);
+            border: none;
+            color: var(--text-main);
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--accent-dim);
+        }
+
+        .play-area {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .sidebar {
+            background: rgba(0,0,0,0.2);
+            border-right: 1px solid var(--panel-border);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+
+        .part-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 6px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .part-card:hover {
+            border-color: var(--accent-teal);
+            background: rgba(0, 229, 255, 0.05);
+        }
+
+        .part-card.selected-tap {
+            border-color: var(--accent-teal);
+            background: rgba(0, 229, 255, 0.15);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        .part-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .part-name {
+            font-size: 9px;
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .workspace {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            position: relative;
+            background: radial-gradient(circle at center, #0f2230 0%, #070d11 100%);
+        }
+
+        .motherboard {
+            width: 100%;
+            height: 100%;
+            background: #0a1722;
+            border: 2px dashed var(--panel-border);
+            border-radius: 6px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(auto-fill, minmax(55px, 1fr));
+            gap: 8px;
+            padding: 10px;
+            position: relative;
+            overflow-y: auto;
+            max-height: 380px;
+        }
+
+        .board-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.04);
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            pointer-events: none;
+        }
+
+        .socket {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px dashed var(--panel-border);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            transition: all 0.2s;
+            position: relative;
+            min-height: 55px;
+        }
+
+        .socket.highlight {
+            border-color: var(--accent-teal);
+            background: rgba(0, 229, 255, 0.08);
+        }
+
+        .socket.filled {
+            border-style: solid;
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .socket-title {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+
+        .socket-content {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--success);
+            text-align: center;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(7, 13, 17, 0.95);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 20;
+            display: none;
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        /* Gold/yellow congratulations pop-up with trophy */
+        .overlay.congrats-gold {
+            background: radial-gradient(circle at top, rgba(250, 204, 21, 0.22), rgba(7, 13, 17, 0.96) 72%);
+            border: 2px solid var(--gold);
+            box-shadow: inset 0 0 36px var(--gold-glow);
+        }
+
+        .overlay.congrats-gold .trophy-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 68px;
+            height: 68px;
+            margin-bottom: 12px;
+            border-radius: 50%;
+            background: rgba(250, 204, 21, 0.16);
+            border: 2px solid var(--gold-bright);
+            font-size: 36px;
+            box-shadow: 0 0 22px var(--gold-glow);
+            animation: trophyBounce 1.1s ease-in-out infinite alternate;
+        }
+
+        .overlay:not(.congrats-gold) .trophy-badge {
+            display: none;
+        }
+
+        .overlay.congrats-gold h2 {
+            color: var(--gold-bright);
+            text-shadow: 0 0 12px var(--gold-glow);
+            letter-spacing: 1px;
+        }
+
+        .overlay.congrats-gold p {
+            color: #fef08a;
+        }
+
+        .overlay.congrats-gold .btn:not(.btn-secondary) {
+            background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+            color: #1c1400;
+            box-shadow: 0 0 16px var(--gold-glow);
+        }
+
+        @keyframes trophyBounce {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-5px) scale(1.06); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .overlay.congrats-gold .trophy-badge { animation: none; }
+        }
+
+        /* Short briefing card before each Level 1 step (1-3) */
+        .round-briefing-box {
+            width: 100%;
+            max-width: 390px;
+            background: #0a1722;
+            border: 1px solid var(--accent-teal);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 18px;
+            text-align: left;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        .round-briefing-box strong {
+            color: var(--accent-teal);
+        }
+
+        /* Setup and diagnostic activities can be taller than the game window. */
+        #quizOverlay {
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding: 18px 12px;
+        }
+        #quizOverlay .quiz-choices { max-width: 410px; }
+        .quiz-btn:disabled { opacity: .65; cursor: default; }
+        .setup-info { color: var(--text-muted); font-size: 11px; line-height: 1.5;
+            text-align: left; padding: 10px; border: 1px solid var(--panel-border);
+            border-radius: 4px; width: 100%; }
+        .setup-status { color: var(--warning); font-size: 11px; text-align: left; }
+        .mission-panel { color: var(--text-muted); font-size: 11px; line-height: 1.5;
+            padding: 7px; border: 1px solid var(--panel-border); border-radius: 5px; }
+        .mission-panel button { width: 100%; margin-top: 8px; }
+
+        .overlay h2 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: var(--accent-teal);
+        }
+
+        .overlay.overheat h2 {
+            color: var(--danger);
+            font-size: 26px;
+            letter-spacing: 2px;
+        }
+
+        .overlay p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 240px;
+        }
+
+        .btn {
+            background: var(--accent-teal);
+            color: var(--bg-dark);
+            border: none;
+            padding: 10px 24px;
+            font-weight: bold;
+            font-size: 13px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-teal);
+            border: 1px solid var(--accent-teal);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 229, 255, 0.1);
+        }
+
+        .quiz-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            max-width: 340px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-btn {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .quiz-btn:hover {
+            border-color: var(--accent-teal);
+            background: rgba(0, 229, 255, 0.1);
+        }
+
+        .guide-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            z-index: 30;
+            flex-direction: column;
+            padding: 16px;
+            display: none;
+        }
+
+        .guide-modal.active {
+            display: flex;
+        }
+
+        .guide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 8px;
+        }
+
+        .guide-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .guide-item {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 8px;
+        }
+
+        .guide-section-title {
+            color: var(--accent-teal);
+            font-size: 13px;
+            margin: 12px 0 4px;
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 6px;
+        }
+
+        .guide-item ul {
+            padding-left: 17px;
+            margin-top: 7px;
+        }
+
+        .guide-item li {
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.55;
+            margin-bottom: 6px;
+            user-select: text;
+        }
+
+        .guide-item p, .guide-item h4 { user-select: text; }
+
+        .guide-item h4 {
+            color: var(--accent-teal);
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .guide-item p {
+            color: var(--text-muted);
+            font-size: 10px;
+            line-height: 1.3;
+        }
+
+        .footer-brand {
+            padding: 6px;
+            text-align: center;
+            font-size: 10px;
+            color: var(--panel-border);
+            background: #04080a;
+            border-top: 1px solid rgba(255,255,255,0.03);
+        }
+
+        svg.icon-svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--accent-teal);
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .play-area.cyber-active { display: block; overflow-y: auto; }
+        .cyber-active > .sidebar, .cyber-active > .workspace { display: none; }
+        .cyber-desktop {
+            min-height: 100%;
+            padding: clamp(14px, 4vw, 28px);
+            background: radial-gradient(ellipse at top right, #18334a, #0a1722 66%);
+        }
+        .cyber-desktop h2 { color: var(--accent-teal); margin: 0 0 10px; }
+        .cyber-desktop p { color: var(--text-main); margin: 0 0 14px; line-height: 1.5; }
+        .cyber-tool-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .cyber-tool-list .quiz-btn { min-height: 44px; }
+        .cyber-options { display: grid; gap: 8px; }
+        .cyber-evidence { padding-left: 26px; margin: 0; overflow-wrap: anywhere; }
+        .cyber-evidence li + li { margin-top: 5px; }
+        .cyber-feedback:empty { display: none; }
+        .cyber-desktop[hidden], #quizChoices [hidden] { display: none; }
+        /* The welcome illustration is drawn with CSS so the game can ship as one file. */
+        #mainOverlay.welcome-screen.active {
+            display: block;
+            padding: clamp(14px, 4vw, 34px);
+            overflow-y: auto;
+            background: radial-gradient(ellipse at 70% 33%, #16353c, #080f17 68%);
+        }
+        .welcome-layout, .welcome-copy { display: contents; }
+        .welcome-screen .welcome-layout {
+            display: grid;
+            align-content: center;
+            gap: clamp(12px, 3vw, 28px);
+            min-height: 100%;
+            max-width: 680px;
+            margin: auto;
+        }
+        #mainOverlay .welcome-art { display: none; }
+        #mainOverlay.welcome-screen .welcome-art {
+            display: grid;
+            grid-template-columns: 100px 26px;
+            align-items: end;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 auto;
+        }
+        .welcome-monitor {
+            position: relative;
+            margin-bottom: 10px;
+            padding: 7px;
+            border: 3px solid #071015;
+            background: #b8c8c8;
+            box-shadow: inset -4px -4px #788d94, 4px 4px #050a0e;
+        }
+        .welcome-monitor::after {
+            content: "";
+            position: absolute;
+            left: 30px;
+            bottom: -12px;
+            width: 34px;
+            height: 9px;
+            background: #8fa3a7;
+            border-bottom: 3px solid #465e68;
+        }
+        .welcome-monitor-display {
+            position: relative;
+            display: grid;
+            place-items: center;
+            height: 48px;
+            border: 3px solid #334a51;
+            background: repeating-linear-gradient(#10282a 0 3px, #0c2023 3px 5px);
+        }
+        .welcome-face {
+            width: 5px;
+            height: 6px;
+            margin: -9px 16px 0 0;
+            background: #80f6cb;
+            box-shadow: 16px 0 #80f6cb, 3px 11px #80f6cb, 8px 13px #80f6cb, 13px 11px #80f6cb;
+        }
+        .welcome-tower {
+            height: 62px;
+            border: 3px solid #071015;
+            background: #9cb0b3;
+            box-shadow: inset -4px -4px #607982, 4px 4px #050a0e;
+        }
+        .welcome-tower::before {
+            content: "";
+            display: block;
+            width: 11px;
+            height: 3px;
+            margin: 8px auto 0;
+            background: #334a51;
+            box-shadow: 0 7px #334a51;
+        }
+        .welcome-tower::after {
+            content: "";
+            display: block;
+            width: 5px;
+            height: 5px;
+            margin: 29px auto 0;
+            background: #195e48;
+        }
+        .welcome-screen .welcome-copy { display: block; min-width: 0; }
+        .welcome-screen #overlayTitle {
+            margin: 0 0 10px;
+            color: #8cf6d2;
+            font-size: clamp(22px, 5vw, 38px);
+            line-height: 1.12;
+        }
+        .welcome-screen #overlayDesc { max-width: 44ch; margin: 0 auto 16px; }
+        .welcome-screen .btn-group { flex-wrap: wrap; }
+        @media (min-width: 580px) {
+            .welcome-screen .welcome-layout { grid-template-columns: 1fr 2fr; align-items: center; }
+            #mainOverlay.welcome-screen .welcome-art { transform: scale(1.25); }
+            .welcome-screen .welcome-copy { text-align: left; }
+            .welcome-screen #overlayDesc { margin-left: 0; }
+            .welcome-screen .btn-group { justify-content: flex-start; }
+        }
+
+        /* Level 3 has no timer, so hide Pause only during Level 3. */
+        .game-container.level3-mode #pauseBtn { display: none; }
+        /* Keep the pause dialog above Level 3 questions, but below the original dashboard. */
+        .game-container.level3-mode #mainOverlay.level3-pause { z-index: 35; }
+        /* Level 3: leave the original Level 1 dashboard uncovered and clickable. */
+        .game-container.level3-mode .overlay {
+            top: var(--level3-overlay-top);
+            height: calc(100% - var(--level3-overlay-top));
+        }
+
+        /* Level 3 loading display, inspired by the supplied reference image. */
+        .level3-progress-wrap { width: min(72%, 420px); margin: 8px auto 16px; padding: 8px 12px 12px; text-align: center; border-radius: 16px; background: #000; border: 2px solid #65e9ff; box-sizing: border-box; }
+        .game-container:not(.level3-mode) .level3-progress-wrap { display: none !important; }
+        .level3-loading-heading { color: #62eaff; font-weight: 900; font-size: clamp(17px, 2.4vw, 25px); letter-spacing: 3px; line-height: 1.3; text-shadow: 0 0 7px rgba(98,234,255,.55); }
+        .level3-loading-dots::after { content: ''; animation: level3Dots 1.35s steps(4,end) infinite; }
+        @keyframes level3Dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%,100% { content: '...'; } }
+        .level3-progress-track { height: 27px; border: 3px solid #65e9ff; border-radius: 13px; padding: 4px; overflow: hidden; background: #000; margin: 8px 0; box-shadow: 0 0 6px rgba(98,234,255,.65); box-sizing: border-box; }
+        .level3-progress-fill { width: 0%; height: 100%; border-radius: 7px; background: repeating-linear-gradient(125deg,#62eaff 0px,#62eaff 11px,#5a78a5 11px,#5a78a5 19px); background-size: 44px 44px; transition: width .35s ease; animation: level3Stripe 1.1s linear infinite; }
+        @keyframes level3Stripe { from { background-position: 0 0; } to { background-position: 44px 0; } }
+        .level3-progress-percent { color: #62eaff; font-weight: 900; font-size: clamp(22px, 3vw, 34px); line-height: 1.15; text-shadow: 0 0 7px rgba(98,234,255,.45); }
+        .level3-progress-detail { color: #c9f5ff; font-size: 12px; margin-top: 4px; letter-spacing: 1px; }
+        @media (prefers-reduced-motion: reduce) { .level3-loading-dots::after, .level3-progress-fill { animation: none; } .level3-loading-dots::after { content: '...'; } }
+
+        /* Level 3 Mission 2 only: critical-to-healthy system status. */
+        .level3-progress-wrap.system-status .level3-loading-heading { color: #ff5252; text-shadow: none; }
+        .level3-progress-wrap.system-status .level3-progress-track { border-color: #ff5252; box-shadow: 0 0 6px rgba(255,82,82,.45); }
+        .level3-progress-wrap.system-status .level3-progress-fill { background: #e53e3e; animation: none; transition: width .35s ease, background-color .35s ease; }
+        .level3-progress-wrap.system-status .level3-progress-percent { color: #ff5252; text-shadow: none; }
+        .level3-progress-wrap.system-status.status-yellow .level3-loading-heading,
+        .level3-progress-wrap.system-status.status-yellow .level3-progress-percent { color: #ffcf40; }
+        .level3-progress-wrap.system-status.status-yellow .level3-progress-track { border-color: #ffcf40; box-shadow: 0 0 6px rgba(255,207,64,.45); }
+        .level3-progress-wrap.system-status.status-yellow .level3-progress-fill { background: #ffcf40; }
+        .level3-progress-wrap.system-status.status-green .level3-loading-heading,
+        .level3-progress-wrap.system-status.status-green .level3-progress-percent { color: #35db76; }
+        .level3-progress-wrap.system-status.status-green .level3-progress-track { border-color: #35db76; box-shadow: 0 0 6px rgba(53,219,118,.45); }
+        .level3-progress-wrap.system-status.status-green .level3-progress-fill { background: #35db76; }
+        .level3-progress-wrap.system-status .level3-loading-dots { display: none; }
+        .level3-progress-wrap.system-status { border-color: #ff5252; }
+        .level3-progress-wrap.system-status .level3-progress-track {
+            background: #e53e3e;
+            animation: systemCriticalBlink var(--system-blink-duration, .65s) ease-in-out infinite;
+        }
+        .level3-progress-wrap.system-status .level3-progress-fill {
+            width: 100% !important;
+            background: linear-gradient(to right,
+                #35db76 0%, #35db76 var(--system-recovery, 0%),
+                #e53e3e var(--system-recovery, 0%), #e53e3e 100%);
+            animation: none;
+            transition: background-color .35s ease;
+        }
+        .level3-progress-wrap.system-status.status-yellow .level3-progress-fill {
+            background: linear-gradient(to right,
+                #35db76 0%, #35db76 var(--system-recovery, 0%),
+                #ffcf40 var(--system-recovery, 0%), #ffcf40 100%);
+        }
+        .level3-progress-wrap.system-status.status-green .level3-progress-fill {
+            background: linear-gradient(to right,
+                #35db76 0%, #35db76 var(--system-recovery, 0%),
+                #35db76 var(--system-recovery, 0%), #35db76 100%);
+        }
+        .level3-progress-wrap.system-status.status-yellow { border-color: #ffcf40; }
+        .level3-progress-wrap.system-status.status-green { border-color: #35db76; }
+        .level3-progress-wrap.system-status.system-stable .level3-progress-track { animation: none; }
+        @keyframes systemCriticalBlink { 0%,100% { opacity: 1; } 50% { opacity: .38; } }
+        @media (prefers-reduced-motion: reduce) {
+            .level3-progress-wrap.system-status .level3-progress-track { animation: none; }
+        }
+        .level3-progress-wrap.system-status .level3-progress-track {
+            position: relative; height: 39px; padding: 0; border: 5px solid #080808;
+            border-radius: 0; overflow: hidden; background: #000;
+            box-shadow: 0 0 0 1px #454545; animation: none;
+        }
+        .level3-progress-wrap.system-status .level3-progress-fill {
+            position: absolute; inset: 0; width: 100% !important; height: 100%; border-radius: 0;
+            background: repeating-linear-gradient(to right, transparent 0, transparent calc(6.25% - 3px), #050505 calc(6.25% - 3px), #050505 6.25%),
+              linear-gradient(to right, #ff1825 0%, #ff4c26 17%, #ff9130 34%, #ffd437 56%, #e7ee22 75%, #78d500 100%) !important;
+            animation: none !important;
+        }
+        .level3-progress-wrap.system-status .level3-progress-track::after {
+            content: ''; position: absolute; top: 0; bottom: 0; right: 0;
+            width: calc(100% - var(--system-recovery, 0%));
+            background: rgba(0,0,0,.26); pointer-events: none;
+            animation: segmentedWarningBlink var(--system-blink-duration, .65s) ease-in-out infinite;
+            transition: width .35s ease;
+        }
+        .level3-progress-wrap.system-status.system-stable .level3-progress-track::after { display: none; }
+        @keyframes segmentedWarningBlink { 0%,100% { opacity: .15; } 50% { opacity: .95; } }
+        @media (prefers-reduced-motion: reduce) {
+            .level3-progress-wrap.system-status .level3-progress-track::after { animation: none; opacity: .55; }
+        }
+
+        .level3-progress-wrap.system-status .level3-progress-fill {
+            inset: 0; width: 100% !important;
+            background: repeating-linear-gradient(to right, transparent 0, transparent calc(6.25% - 3px), #050505 calc(6.25% - 3px), #050505 6.25%),
+              linear-gradient(to right, #ff1825 0%, #ff4c26 17%, #ff9130 34%, #ffd437 56%, #e7ee22 75%, #78d500 100%) !important;
+            clip-path: inset(0 0 0 var(--system-recovery, 0%));
+            transition: clip-path .4s ease;
+        }
+        .level3-progress-wrap.system-status .level3-progress-track::after { display: none !important; }
+        .level3-progress-wrap.system-status .level3-progress-track {
+            animation: criticalBarPulse .8s ease-in-out infinite !important;
+            border-color: #080808 !important; box-shadow: 0 0 0 1px #454545 !important;
+        }
+        .level3-progress-wrap.system-status .level3-loading-heading {
+            color: #ff5252 !important; animation: criticalHeadingPulse .8s ease-in-out infinite;
+        }
+        .level3-progress-wrap.system-status.system-stable .level3-progress-track,
+        .level3-progress-wrap.system-status.system-stable .level3-loading-heading { animation: none !important; }
+        .level3-progress-wrap.system-status.system-stable .level3-loading-heading { color: #35db76 !important; }
+        .level3-progress-wrap.system-status .level3-progress-percent,
+        .level3-progress-wrap.system-status .level3-progress-detail { display: none !important; }
+        @keyframes criticalBarPulse { 0%,100% {opacity:1} 50% {opacity:.32} }
+        @keyframes criticalHeadingPulse { 0%,100% {opacity:1} 50% {opacity:.45} }
+        @media (prefers-reduced-motion: reduce) {
+            .level3-progress-wrap.system-status .level3-progress-track,
+            .level3-progress-wrap.system-status .level3-loading-heading { animation: none !important; }
+        }
+
+        /* Mobile layout: preserve the desktop game and support touch screens. */
+        @media (max-width: 600px), (pointer: coarse) {
+            body { min-height: 100vh; min-height: 100dvh; padding: 6px; justify-content: flex-start; }
+            .game-container { max-width: 520px; min-height: min(680px, calc(100dvh - 12px)); }
+            .top-bar { padding: 10px; gap: 8px; }
+            .round-indicator { font-size: 12px; }
+            .score-display { white-space: nowrap; font-size: 15px; }
+            .dashboard { padding: 6px 8px; gap: 6px; }
+            .heat-container { min-width: 0; margin-right: 0; }
+            .controls-right { gap: 4px; }
+            .icon-btn { width: 44px; height: 44px; flex-shrink: 0; }
+            .play-area { flex: 1; grid-template-columns: minmax(88px, 29%) minmax(0, 1fr); min-height: 460px; }
+            .sidebar { max-height: 460px; padding: 5px; }
+            .workspace { min-width: 0; padding: 5px; }
+            .motherboard { min-width: 0; max-height: 450px; padding: 5px; gap: 5px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .part-card, .socket { min-height: 48px; touch-action: manipulation; }
+            .part-name, .socket-title, .socket-content { overflow-wrap: anywhere; font-size: 10px; }
+            .overlay { padding: 14px 10px; overflow-y: auto; justify-content: flex-start; }
+            #mainOverlay:not(.welcome-screen) { padding-top: 24px; }
+            .overlay h2 { font-size: 20px; overflow-wrap: anywhere; }
+            .overlay p, .quiz-btn, .setup-info, .setup-status, .mission-panel { font-size: 13px; }
+            .btn, .quiz-btn { min-height: 44px; touch-action: manipulation; white-space: normal; overflow-wrap: anywhere; }
+            .quiz-choices, #quizOverlay .quiz-choices { max-width: 100%; }
+            .guide-item li, .guide-item p { font-size: 13px; }
+            .guide-content, .sidebar, .motherboard, .overlay, .cyber-desktop { -webkit-overflow-scrolling: touch; }
+            .level3-progress-wrap { width: min(96%, 420px); flex-shrink: 0; }
+            .game-container.level3-mode .heat-container { display: none; }
+            .game-container.level3-mode .controls-right { margin-left: auto; }
+            .cyber-desktop { min-width: 0; }
+        }
+     .firmware-check{display:flex;align-items:center;gap:12px;cursor:pointer}
+        .firmware-check input{width:20px;height:20px;accent-color:#2dd4bf;flex-shrink:0}
+        .firmware-check:has(:checked){color:#74f1cf;border-color:#2dd4bf;background:#103931}
+        #quizChoices button:disabled{opacity:.55;cursor:default}
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="top-bar">
+            <span class="round-indicator" id="roundLabel">LEVEL 1 / 1-3</span>
+            <span class="score-display"><span id="scoreVal">0</span> PTS</span>
+        </div>
+
+        <div class="dashboard">
+            <div class="heat-container">
+                <span class="heat-label">HEAT</span>
+                <div class="heat-bar-bg">
+                    <div class="heat-bar-fill" id="heatFill"></div>
+                </div>
+            </div>
+            <div class="controls-right">
+                <button class="icon-btn" id="bgmToggleBtn" title="Toggle Arcade Music">&#127925;</button>
+                <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound Effects">&#128266;</button>
+                <button class="icon-btn" id="guideBtn" title="Learning & Review Guide">&#128214;</button>
+                <button class="icon-btn" id="pauseBtn" title="Pause Game">&#9208;</button>
+            </div>
+        </div>
+
+        <div class="play-area">
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-title">Parts Tray</div>
+            </div>
+
+            <section class="cyber-desktop" id="cyberDesktop" hidden>
+                <h2 tabindex="-1">Suspicious system activity</h2>
+                <p>Cooling is stable, but the workstation is sluggish. Inspect the simulated tools, interpret the evidence, and submit a diagnosis.</p>
+                <div id="cyberToolList" class="cyber-tool-list" aria-label="Investigation tools"></div>
+                <p id="cyberProgress" role="status"></p>
+                <button class="btn" id="cyberDiagnose" disabled>Submit diagnosis</button>
+            </section>
+            <div class="workspace">
+                <div class="motherboard" id="motherboard">
+                    <div class="board-label">BOARD</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Intro / State Overlay -->
+        <div class="overlay active welcome-screen" id="mainOverlay" aria-labelledby="overlayTitle">
+            <div class="welcome-layout">
+                <div class="welcome-art" aria-hidden="true">
+                    <div class="welcome-monitor">
+                        <div class="welcome-monitor-display"><div class="welcome-face"></div></div>
+                    </div>
+                    <div class="welcome-tower"></div>
+                </div>
+                <div class="welcome-copy">
+                    <div class="trophy-badge" aria-hidden="true">&#127942;</div>
+                    <h2 id="overlayTitle">Welcome to PC Builder Training</h2>
+                    <p id="overlayDesc">Learn cybersecurity fundamentals as you build a PC, investigate suspicious activity, and practice responding to a security incident.</p>
+                    <div class="btn-group">
+                        <button class="btn" id="overlayBtn">Start training</button>
+                        <button class="btn btn-secondary" id="introGuideBtn">Study &amp; review</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mini / Final Quiz Overlay -->
+        <div class="overlay" id="quizOverlay">
+            <h2 id="quizTitle">QUICK MINI-QUIZ (1.5x PTS)</h2>
+            <p id="quizQuestion">Loading question...</p>
+            <div class="quiz-choices" id="quizChoices"></div>
+        </div>
+
+        <!-- Part Guide Modal -->
+        <div class="guide-modal" id="guideModal">
+            <div class="guide-header">
+                <h3>LEARNING & REVIEW GUIDE</h3>
+                <button class="icon-btn" id="closeGuideBtn">&#10005;</button>
+            </div>
+            <div class="guide-content" id="guideContentList"></div>
+        </div>
+
+        <div class="footer-brand">PC Builder Basics &#8226; Build, Troubleshoot & Protect</div>
+    </div>
+
+    <script>
+        const HARDWARE_DB = [
+            { id: 'board', name: 'Motherboard', category: 'board', desc: 'Connects components and contains nonvolatile memory for system firmware. This game uses a board with built-in Wi-Fi.' },
+            { id: 'cpu', name: 'CPU', category: 'cpu', desc: 'The brain. It runs every instruction the computer carries out.' },
+            { id: 'paste', name: 'Thermal Paste', category: 'paste', desc: 'Fills the tiny gaps between the CPU and cooler so heat can leave.' },
+            { id: 'cooler', name: 'CPU Cooler', category: 'cooler', desc: 'Keeps the brain from overheating \u2014 fan cooled, or a radiator for liquid loops.' },
+            { id: 'ram', name: 'RAM', category: 'ram', desc: 'How much the computer can hold in mind at once \u2014 like brain cells.' },
+            { id: 'gpu', name: 'GPU', category: 'gpu', desc: 'Makes the pictures: the GUI you see after logging in, and every game frame.' },
+            { id: 'ssd', name: 'SSD', category: 'storage', desc: 'Where everything is stored \u2014 pictures, games, applications.' },
+            { id: 'hdd', name: 'HDD', category: 'hdd', desc: 'An older spinning drive \u2014 slower than SSD, but cheap for bulk storage.' },
+            { id: 'psu', name: 'PSU', category: 'psu', desc: 'The powerhouse \u2014 the mitochondria of the PC. It feeds energy to everything.' },
+            { id: 'fan', name: 'Case Fan', category: 'fan', desc: 'Pushes the heat out of the chassis.' },
+            { id: 'accessories', name: 'Accessories', category: 'accessories', desc: 'External peripherals such as a monitor, keyboard, and mouse connect to appropriate video and USB ports.' },
+            { id: 'bios', name: 'BIOS/UEFI (System Firmware)', category: 'bios', desc: 'BIOS/UEFI is motherboard firmware used to initialize hardware and provide configuration settings before the operating system loads.' },
+            { id: 'wifi', name: 'Wifi Chip', category: 'wifi', desc: 'Wireless connectivity can be provided by integrated motherboard hardware or an added WiFi adapter; verify the adapter and network configuration.' }
+        ];
+
+        // Short instructions shown right before each Level 1 step (1-3)
+        const ROUND_BRIEFINGS = {
+            1: {
+                title: 'LEVEL 1 (1/1-3) BRIEFING: CORE PARTS',
+                goal: 'Install the Motherboard, CPU, Thermal Paste, CPU Cooler, and RAM.',
+                tip: 'Drag a part to its matching slot (or tap a part, then tap its slot). Each correct match cools Heat!'
+            },
+            2: {
+                title: 'LEVEL 1 (2/1-3) BRIEFING: POWER, STORAGE & AIRFLOW',
+                goal: 'Install the GPU, SSD, HDD, PSU, and Case Fan.',
+                tip: 'Heat rises slightly faster in 2/1-3—match parts cleanly to keep cooling steady.'
+            },
+            3: {
+                title: 'LEVEL 1 (3/1-3) BRIEFING: SYSTEM SETUP & VERIFICATION',
+                goal: 'Complete Accessories, BIOS/UEFI firmware check, and WiFi setup.',
+                tip: 'No heat timer in 3/1-3. Click each activity in the tray to verify peripherals, firmware, and wireless settings.'
+            }
+        };
+
+        // Mini quizzes between Level 1 steps (1-3)
+        const MINI_QUIZZES = [
+            // 1/1-3 Mini-Quiz
+            [
+                { q: "Which component is the brain that runs every instruction the computer carries out?", choices: ["RAM", "PSU", "CPU", "BIOS/UEFI"], correct: 2 },
+                { q: "What fills the tiny gaps between the CPU and its cooler so heat can leave?", choices: ["Silicon Oil", "Liquid Coolant", "Thermal Paste", "Thermal Tape"], correct: 2 }
+            ],
+            // 2/1-3 Mini-Quiz
+            [
+                { q: "Which part is the powerhouse (mitochondria) of the PC that feeds energy to everything?", choices: ["HDD", "Motherboard", "Case Fan", "PSU"], correct: 3 },
+                { q: "Which drive is an older spinning drive \u2014 slower than an SSD, but cheap for bulk storage?", choices: ["HDD", "NVMe SSD", "RAM", "GPU"], correct: 0 }
+            ]
+        ];
+
+        // Ultimate Final Test covering all 13 parts (triggered at the end of Level 1, 3/1-3)
+        const ULTIMATE_FINAL_TEST = [
+            { q: "Which main circuit board allows the processor, memory, and other components to communicate?", choices: ["PSU", "CPU", "GPU", "Motherboard"], correct: 3 },
+            { q: "Which component executes program instructions and performs calculations?", choices: ["CPU", "RAM", "HDD", "Case Fan"], correct: 0 },
+            { q: "Which material improves heat transfer by filling microscopic gaps between a processor and its cooler?", choices: ["Liquid Coolant", "Silicon Oil", "Thermal Paste", "Thermal Tape"], correct: 2 },
+            { q: "Which component removes heat directly from the processor to help prevent thermal throttling?", choices: ["CPU Cooler", "Case Fan", "PSU", "SSD"], correct: 0 },
+            { q: "Which component temporarily holds data that running applications need to access quickly?", choices: ["BIOS/UEFI", "SSD", "HDD", "RAM"], correct: 3 },
+            { q: "Which component primarily processes graphics and renders images for display?", choices: ["CPU", "GPU", "Motherboard", "Accessories"], correct: 1 },
+            { q: "Which storage device uses flash memory and has no spinning platters?", choices: ["RAM", "HDD", "SSD", "Wifi Chip"], correct: 2 },
+            { q: "Which storage device records data on rotating magnetic platters?", choices: ["GPU", "NVMe SSD", "RAM", "HDD"], correct: 3 },
+            { q: "Which component converts incoming electrical power into usable power for PC hardware?", choices: ["PSU", "Motherboard", "Case Fan", "CPU"], correct: 0 },
+            { q: "Which component moves air through the computer case to improve airflow?", choices: ["Thermal Paste", "CPU Cooler", "Case Fan", "Wifi Chip"], correct: 2 },
+            { q: "What category includes devices such as keyboards, monitors, and mice?", choices: ["Motherboard", "BIOS/UEFI", "Accessories", "RAM"], correct: 2 },
+            { q: "Where can a technician check whether the firmware detects installed memory and storage before the operating system loads?", choices: ["BIOS/UEFI", "GPU", "SSD", "CPU"], correct: 0 },
+            { q: "Which hardware enables a computer to connect to a wireless local area network?", choices: ["Case Fan", "Wifi Chip", "HDD", "PSU"], correct: 1 }
+        ];
+
+        const SVG_ICONS = {
+            cpu: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>',
+            cooler: '<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4"/></svg>',
+            gpu: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="3"/></svg>',
+            ram: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 7v10M10 7v10"/></svg>',
+            psu: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>',
+            fan: '<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9"/></svg>',
+            storage: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10"/></svg>',
+            board: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M6 6h2v2H6zM14 6h4v4h-4z"/></svg>',
+            accessories: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+            paste: '<svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 2l4 4M7.5 20.5 19 9l-4-4L3.5 16.5 2 22z"/></svg>',
+            bios: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>',
+            wifi: '<svg class="icon-svg" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>',
+            hdd: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="11" r="1"/></svg>'
+        };
+
+        let gameState = {
+            round: 1,
+            score: 0,
+            heat: 0,
+            maxHeat: 100,
+            heatRate: 0.35,
+            isPlaying: false,
+            isPaused: false,
+            soundEnabled: true,
+            bgmEnabled: true,
+            requiredParts: [],
+            placedParts: new Set(),
+            selectedPartId: null,
+            timerInterval: null,
+            bgmInterval: null,
+            miniQuizIndex: 0,
+            finalTestIndex: 0,
+            examQuestions: []
+        };
+
+        // Retain attempts, including mistakes corrected on a later try.
+        const attempts = [[], [], []];
+        function record(level, section, question, choice, expected, correct) {
+            attempts[level-1].push({section, question, choice, expected, correct});
+        }
+        function publishReport(level) {
+            window.parent.postMessage({type:'bench-report',level,rows:attempts[level-1],score:gameState.score}, '*');
+        }
+        let campaignStage = 'level1';
+        let pendingRoundBriefing = false;
+
+        // Byte Bench keeps this session mounted when the player leaves the monitor.
+        let workshopPaused = false;
+        window.addEventListener('message', (event) => {
+            if (event.source !== window.parent || event.data?.type !== 'bench-visibility') return;
+            workshopPaused = !event.data.active;
+            if (audioCtx) {
+                if (workshopPaused) audioCtx.suspend().catch(() => {});
+                else audioCtx.resume().catch(() => {});
+            }
+            if (!workshopPaused) window.dispatchEvent(new Event('resize'));
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && window.parent !== window) {
+                window.parent.postMessage({type:'bench-return'}, '*');
+            }
+        });
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        // Victory arcade fanfare noise when completing Level 1, Level 2, or Level 3
+        function playVictoryArcadeNoise() {
+            if (!gameState.soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const fanfare = [
+                { freq: 523.25, delay: 0.00, dur: 0.11 }, // C5
+                { freq: 659.25, delay: 0.11, dur: 0.11 }, // E5
+                { freq: 783.99, delay: 0.22, dur: 0.11 }, // G5
+                { freq: 1046.50, delay: 0.33, dur: 0.24 }, // C6
+                { freq: 783.99, delay: 0.59, dur: 0.10 }, // G5
+                { freq: 1046.50, delay: 0.70, dur: 0.36 }  // C6 hold
+            ];
+            fanfare.forEach(note => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'square';
+                const start = now + note.delay;
+                osc.frequency.setValueAtTime(note.freq, start);
+                gain.gain.setValueAtTime(0.001, start);
+                gain.gain.linearRampToValueAtTime(0.11, start + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + note.dur);
+                osc.start(start);
+                osc.stop(start + note.dur + 0.02);
+            });
+        }
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'snap') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.1);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1);
+            } else if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now); osc.stop(now + 0.05);
+            } else if (type === 'success') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now); osc.stop(now + 0.35);
+            } else if (type === 'victory') {
+                playVictoryArcadeNoise();
+            } else if (type === 'overheat') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.4);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now); osc.stop(now + 0.4);
+            }
+        }
+
+        // Continuous arcade music loop
+        const arcadeNotes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 440.00, 493.88];
+        let noteIndex = 0;
+        function playArcadeNote() {
+            if (workshopPaused) return;
+            if (!gameState.bgmEnabled || gameState.isPaused) return;
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+                return;
+            }
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(arcadeNotes[noteIndex], now);
+            gain.gain.setValueAtTime(0.025, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.2);
+            noteIndex = (noteIndex + 1) % arcadeNotes.length;
+        }
+
+        function startContinuousMusic() {
+            if (!gameState.bgmEnabled) return;
+            initAudio();
+            if (!gameState.bgmInterval) {
+                gameState.bgmInterval = setInterval(playArcadeNote, 220);
+            }
+            updateBgmButtonVisual();
+        }
+
+        function stopContinuousMusic() {
+            if (gameState.bgmInterval) {
+                clearInterval(gameState.bgmInterval);
+                gameState.bgmInterval = null;
+            }
+            updateBgmButtonVisual();
+        }
+
+        function updateBgmButtonVisual() {
+            const btn = document.getElementById('bgmToggleBtn');
+            if (!btn) return;
+            btn.style.color = gameState.bgmEnabled ? 'var(--gold-bright)' : 'var(--text-main)';
+            btn.title = gameState.bgmEnabled ? 'Mute Arcade Music' : 'Play Arcade Music';
+        }
+
+        function toggleBGM() {
+            gameState.bgmEnabled = !gameState.bgmEnabled;
+            if (gameState.bgmEnabled) {
+                startContinuousMusic();
+            } else {
+                stopContinuousMusic();
+            }
+            playSound('click');
+        }
+
+        const roundLabel = document.getElementById('roundLabel');
+        const scoreVal = document.getElementById('scoreVal');
+        const heatFill = document.getElementById('heatFill');
+        const sidebar = document.getElementById('sidebar');
+        const motherboard = document.getElementById('motherboard');
+        const mainOverlay = document.getElementById('mainOverlay');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayDesc = document.getElementById('overlayDesc');
+        const overlayBtn = document.getElementById('overlayBtn');
+        const introGuideBtn = document.getElementById('introGuideBtn');
+        const quizOverlay = document.getElementById('quizOverlay');
+        const quizTitle = document.getElementById('quizTitle');
+        const quizQuestion = document.getElementById('quizQuestion');
+        const quizChoices = document.getElementById('quizChoices');
+        const guideModal = document.getElementById('guideModal');
+
+        function clearCongratsStyle() {
+            mainOverlay.classList.remove('congrats-gold');
+        }
+
+        // Gold/yellow congratulations pop-up with trophy & victory arcade fanfare
+        function showGoldCongrats(titleText, descText, buttonText, showGuide = false) {
+            clearRoundBriefing();
+            mainOverlay.classList.remove('overheat', 'welcome-screen');
+            mainOverlay.classList.add('active', 'congrats-gold');
+            overlayTitle.textContent = titleText;
+            overlayDesc.textContent = descText;
+            overlayBtn.textContent = buttonText;
+            introGuideBtn.style.display = showGuide ? 'block' : 'none';
+            playSound('victory');
+        }
+
+        function clearRoundBriefing() {
+            const existing = mainOverlay.querySelector('.round-briefing-box');
+            if (existing) existing.remove();
+            pendingRoundBriefing = false;
+        }
+
+        // Shows a short instruction card right before each Level 1 step (1-3) starts
+        function showRoundBriefing() {
+            initAudio();
+            startContinuousMusic();
+            clearRoundBriefing();
+            clearCongratsStyle();
+            quizOverlay.classList.remove('active');
+            guideModal.classList.remove('active');
+            mainOverlay.classList.remove('overheat', 'welcome-screen', 'congrats-gold');
+            mainOverlay.classList.add('active');
+
+            gameState.isPlaying = false;
+            gameState.isPaused = false;
+            pendingRoundBriefing = true;
+
+            if (gameState.round === 1) {
+                gameState.requiredParts = ['board', 'cpu', 'paste', 'cooler', 'ram'];
+                gameState.heatRate = 0.35;
+                roundLabel.textContent = "LEVEL 1 / 1-3";
+            } else if (gameState.round === 2) {
+                gameState.requiredParts = ['gpu', 'ssd', 'hdd', 'psu', 'fan'];
+                gameState.heatRate = 0.5;
+                roundLabel.textContent = "LEVEL 1 / 1-3";
+            } else {
+                gameState.requiredParts = ['accessories', 'bios', 'wifi'];
+                gameState.heatRate = 0;
+                roundLabel.textContent = "LEVEL 1 / 1-3";
+            }
+
+            const info = ROUND_BRIEFINGS[gameState.round] || ROUND_BRIEFINGS[1];
+            overlayTitle.textContent = info.title;
+            overlayDesc.textContent = "Quick instructions before you begin:";
+
+            const box = document.createElement('div');
+            box.className = 'round-briefing-box';
+            box.innerHTML = `<p style="margin-bottom:8px;"><strong>Goal:</strong> ${info.goal}</p><p style="margin-bottom:0;"><strong>Tip:</strong> ${info.tip}</p>`;
+            overlayDesc.insertAdjacentElement('afterend', box);
+
+            overlayBtn.textContent = `BEGIN ${gameState.round}/1-3`;
+            introGuideBtn.style.display = "block";
+        }
+
+        function startRound() {
+            initAudio();
+            startContinuousMusic();
+            clearRoundBriefing();
+            clearCongratsStyle();
+            mainOverlay.classList.remove('active', 'overheat', 'welcome-screen', 'congrats-gold');
+            guideModal.classList.remove('active');
+            quizOverlay.classList.remove('active');
+
+            gameState.heat = 0;
+            gameState.placedParts.clear();
+            gameState.selectedPartId = null;
+            gameState.isPlaying = true;
+            gameState.isPaused = false;
+
+            if (gameState.round === 1) {
+                gameState.requiredParts = ['board', 'cpu', 'paste', 'cooler', 'ram'];
+                gameState.heatRate = 0.35;
+                roundLabel.textContent = "LEVEL 1 / 1-3";
+            } else if (gameState.round === 2) {
+                gameState.requiredParts = ['gpu', 'ssd', 'hdd', 'psu', 'fan'];
+                gameState.heatRate = 0.5;
+                roundLabel.textContent = "LEVEL 1 / 1-3";
+            } else {
+                gameState.requiredParts = ['accessories', 'bios', 'wifi'];
+                gameState.heatRate = 0;
+                roundLabel.textContent = "LEVEL 1 / 1-3";
+            }
+
+            renderSidebar();
+            renderMotherboard();
+
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(updateGameLoop, 100);
+        }
+
+        function updateGameLoop() {
+            if (workshopPaused) return;
+            if (!gameState.isPlaying || gameState.isPaused) return;
+            gameState.heat += gameState.heatRate;
+            let heatPct = (gameState.heat / gameState.maxHeat) * 100;
+            heatFill.style.width = heatPct + '%';
+            heatFill.style.background = heatPct < 50 ? 'var(--accent-teal)' : heatPct < 85 ? 'var(--warning)' : 'var(--danger)';
+
+            if (gameState.heat >= gameState.maxHeat) triggerOverheat();
+        }
+
+        function triggerOverheat() {
+            clearCongratsStyle();
+            gameState.isPlaying = false;
+            clearInterval(gameState.timerInterval);
+            playSound('overheat');
+            mainOverlay.classList.add('active', 'overheat');
+            overlayTitle.textContent = "OVERHEATED";
+            overlayDesc.textContent = "Thermal threshold exceeded! The rig shut down.";
+            overlayBtn.textContent = "TRY AGAIN";
+            introGuideBtn.style.display = "none";
+        }
+
+        function renderSidebar() {
+            const trayLabel = sidebar.querySelector('.sidebar-title') || document.createElement('div');
+            trayLabel.className = 'sidebar-title';
+            trayLabel.textContent = gameState.round === 3 ? 'Setup Activities' : 'Parts Tray';
+            sidebar.innerHTML = ''; sidebar.appendChild(trayLabel);
+
+            gameState.requiredParts.forEach(partId => {
+                if (!gameState.placedParts.has(partId)) {
+                    const partData = HARDWARE_DB.find(p => p.id === partId);
+                    const card = document.createElement('div');
+                    card.className = `part-card ${gameState.selectedPartId === partId ? 'selected-tap' : ''}`;
+                    card.draggable = gameState.round !== 3 && !window.matchMedia('(pointer: coarse)').matches;
+                    card.innerHTML = `
+                        <div class="part-icon">${SVG_ICONS[partData.category] || SVG_ICONS.board}</div>
+                        <div class="part-name">${partData.name}</div>
+                    `;
+                    card.addEventListener('dragstart', (e) => {
+                        if (gameState.round === 3) { e.preventDefault(); return; }
+                        e.dataTransfer.setData('text/plain', partId);
+                    });
+
+                    card.addEventListener('click', () => {
+                        if (gameState.round === 3 && partId === 'bios') {
+                            gameState.selectedPartId = null;
+                            playSound('click');
+                            if (!gameState.placedParts.has('bios') && gameState.isPlaying) {
+                                openUEFI();
+                            }
+                            return;
+                        }
+
+                        if (gameState.round === 3 && (partId === 'accessories' || partId === 'wifi')) {
+                            if (!gameState.isPlaying || gameState.isPaused) return;
+                            gameState.selectedPartId = null;
+                            playSound('click');
+                            openSetupActivity(partId);
+                            return;
+                        }
+
+                        playSound('click');
+                        document.querySelectorAll('.part-card').forEach(c =>
+                            c.classList.remove('selected-tap')
+                        );
+                        gameState.selectedPartId =
+                            gameState.selectedPartId === partId ? null : partId;
+                        if (gameState.selectedPartId) {
+                            card.classList.add('selected-tap');
+                        }
+                    });
+
+                    sidebar.appendChild(card);
+                }
+            });
+        }
+
+        function renderMotherboard() {
+            const boardLabel = motherboard.querySelector('.board-label');
+            motherboard.innerHTML = ''; motherboard.appendChild(boardLabel);
+
+            const partsToDisplay = campaignStage.startsWith('level2')
+                ? HARDWARE_DB.map(part => part.id)
+                : gameState.requiredParts;
+
+            partsToDisplay.forEach(partId => {
+                const partData = HARDWARE_DB.find(p => p.id === partId);
+                const isFilled = campaignStage.startsWith('level2') || gameState.placedParts.has(partId);
+                const socket = document.createElement('div');
+                socket.className = `socket ${isFilled ? 'filled' : ''}`;
+                socket.innerHTML = `
+                    <div class="socket-title">${partData.name}</div>
+                    <div class="socket-content">${gameState.round === 3 && !campaignStage.startsWith('level2') ? (isFilled ? 'COMPLETE \u2713' : 'SELECT IN TRAY') : (isFilled ? (partId === 'bios' ? 'FIRMWARE VERIFIED \u2713' : 'INSTALLED \u2713') : 'EMPTY')}</div>
+                `;
+                socket.addEventListener('dragover', (e) => {
+                    if (gameState.round === 3 || campaignStage.startsWith('level2')) return;
+                    e.preventDefault(); socket.classList.add('highlight');
+                });
+                socket.addEventListener('dragleave', () => socket.classList.remove('highlight'));
+                socket.addEventListener('drop', (e) => {
+                    e.preventDefault(); socket.classList.remove('highlight');
+                    if (gameState.round !== 3 && !campaignStage.startsWith('level2')) {
+                        handlePartPlacement(e.dataTransfer.getData('text/plain'), partId);
+                    }
+                });
+
+                socket.addEventListener('click', () => {
+                    if (campaignStage === 'level2Investigating') {
+                        inspectComponent(partId);
+                        return;
+                    }
+                    if (gameState.selectedPartId) {
+                        handlePartPlacement(gameState.selectedPartId, partId);
+                        gameState.selectedPartId = null;
+                    }
+                });
+
+                motherboard.appendChild(socket);
+            });
+        }
+
+        // LEVEL 2: EVIDENCE-BASED COMPONENT INSPECTION
+        const missionInspected = new Set();
+        const missionRequired = ['cooler', 'fan', 'paste'];
+        const missionEvidence = {
+            cooler: 'CPU cooler fan not spinning. The fan power cable appears disconnected from the CPU_FAN motherboard header.',
+            fan: 'Case fan operated normally before shutdown. Case airflow is not the leading suspect.',
+            paste: 'No obvious paste problem is visible. A visual check alone cannot confirm paste quality.',
+            ram: 'RAM was detected successfully. No evidence ties it to this overheating event.'
+        };
+
+        function renderMissionSidebar() {
+            if (campaignStage !== 'level2Investigating') return;
+            sidebar.innerHTML = '';
+            const panel = document.createElement('div');
+            panel.className = 'mission-panel';
+            const count = missionRequired.filter(id => missionInspected.has(id)).length;
+            panel.innerHTML = '<strong style="color:var(--accent-teal)">DIAGNOSTIC LOG</strong>';
+            const progress = document.createElement('p');
+            progress.textContent = `Inspected ${count}/${missionRequired.length} key components. Click CPU Cooler, Case Fan, and Thermal Paste on the board.`;
+            panel.appendChild(progress);
+            missionRequired.forEach(id => {
+                const row = document.createElement('p');
+                row.textContent = (missionInspected.has(id) ? '\u2713 ' : '\u25CB ') + HARDWARE_DB.find(p => p.id === id).name;
+                panel.appendChild(row);
+            });
+            const diagnose = document.createElement('button');
+            diagnose.className = 'btn';
+            diagnose.textContent = 'SUBMIT DIAGNOSIS';
+            diagnose.disabled = count !== missionRequired.length;
+            diagnose.addEventListener('click', showMissionDiagnosis);
+            panel.appendChild(diagnose);
+            sidebar.appendChild(panel);
+        }
+
+        function inspectComponent(partId) {
+            if (campaignStage !== 'level2Investigating') return;
+            const part = HARDWARE_DB.find(p => p.id === partId);
+            if (!part) return;
+            missionInspected.add(partId);
+            playSound('click');
+            quizOverlay.classList.add('active');
+            quizTitle.textContent = 'COMPONENT INSPECTION';
+            quizQuestion.textContent = part.name;
+            quizChoices.innerHTML = '';
+            const finding = document.createElement('div');
+            finding.className = 'setup-info';
+            finding.textContent = missionEvidence[partId] || 'No observation links this component to the overheating symptoms.';
+            quizChoices.appendChild(finding);
+            const back = document.createElement('button');
+            back.className = 'btn';
+            back.textContent = 'RETURN TO SYSTEM';
+            back.addEventListener('click', () => {
+                quizOverlay.classList.remove('active');
+                renderMissionSidebar();
+            });
+            quizChoices.appendChild(back);
+        }
+
+        function showMissionChoice(title, question, options, onCorrect) {
+            quizOverlay.classList.add('active');
+            quizTitle.textContent = title;
+            quizQuestion.textContent = question;
+            quizChoices.innerHTML = '';
+            const feedback = document.createElement('p');
+            feedback.className = 'setup-status';
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.textContent = option.text;
+                btn.addEventListener('click', () => {
+                    record(campaignStage.startsWith('level3') ? 3 : 2, title, question, option.text, options.find(o=>o.correct).text, option.correct);
+                    if (!option.correct) {
+                        playSound('click');
+                        feedback.textContent = option.feedback;
+                        return;
+                    }
+                    playSound('success');
+                    quizQuestion.textContent = option.feedback;
+                    quizChoices.innerHTML = '';
+                    const next = document.createElement('button');
+                    next.className = 'btn';
+                    next.textContent = 'CONTINUE';
+                    next.addEventListener('click', onCorrect);
+                    quizChoices.appendChild(next);
+                });
+                quizChoices.appendChild(btn);
+            });
+            quizChoices.appendChild(feedback);
+        }
+
+        function showMissionDiagnosis() {
+            if (campaignStage !== 'level2Investigating' ||
+                !missionRequired.every(id => missionInspected.has(id))) return;
+            campaignStage = 'level2Diagnosing';
+            showMissionChoice('MISSION 1 / DIAGNOSIS',
+                'The CPU reaches 95\u00B0C and the computer shuts down. The CPU cooler fan is stopped, while the case fan works. What is the most likely cause?', [
+                {text:'A disconnected CPU cooler fan power cable', correct:true,
+                 feedback:'Correct. The stopped cooler fan and disconnected CPU_FAN cable explain the cooling failure in this scenario.'},
+                {text:'The computer has too much RAM', correct:false,
+                 feedback:'RAM capacity does not explain the stopped CPU cooler fan.'},
+                {text:'The SSD is too full', correct:false,
+                 feedback:'Storage capacity is not evidence of a disconnected cooler fan.'}
+            ], showMissionSafety);
+        }
+
+        function showMissionSafety() {
+            campaignStage = 'level2Repair';
+            showMissionChoice('MISSION 1 / SAFE REPAIR',
+                'Before touching the CPU cooler cable inside the computer, what should you do?', [
+                {text:'Shut down, disconnect power, and follow anti-static precautions', correct:true,
+                 feedback:'Correct. Power down, unplug the system, and use appropriate anti-static precautions before internal inspection.'},
+                {text:'Reach inside while the PC is running', correct:false,
+                 feedback:'Do not handle internal connections while the system is powered.'},
+                {text:'Increase CPU clock speed', correct:false,
+                 feedback:'That could increase heat and does not repair the fan connection.'}
+            ], showMissionRepair);
+        }
+
+        function showMissionRepair() {
+            showMissionChoice('MISSION 1 / RESTORE COOLING',
+                'With the system powered off and unplugged, you confirm the CPU cooler fan cable is disconnected. What repair matches the evidence?', [
+                {text:'Reconnect the cooler fan cable to the correct CPU_FAN header and check it is secure', correct:true,
+                 feedback:'Correct. Reconnecting the fan to the proper header addresses the observed fault. Confirm the connector orientation and motherboard documentation.'},
+                {text:'Remove the CPU cooler and run without it', correct:false,
+                 feedback:'Never run the CPU without appropriate cooling.'},
+                {text:'Replace the keyboard', correct:false,
+                 feedback:'The keyboard is unrelated to the fan connection.'}
+            ], showMissionVerification);
+        }
+
+        function showMissionVerification() {
+            campaignStage = 'level2Verifying';
+            showMissionChoice('MISSION 1 / VERIFY REPAIR',
+                'The simulated system restarts. The CPU cooler fan spins and the CPU stabilizes at 43\u00B0C under light load. What is the best final step?', [
+                {text:'Monitor fan operation and temperatures under an appropriate test workload', correct:true,
+                 feedback:'Correct. Observe temperatures and fan operation under a controlled test. A single temperature reading does not guarantee every workload is safe.'},
+                {text:'Ignore future shutdowns', correct:false,
+                 feedback:'Future warnings require investigation; the system must remain stable.'},
+                {text:'Disconnect the fan again', correct:false,
+                 feedback:'That would recreate the cooling failure.'}
+            ], finishMission1);
+        }
+
+        function finishMission1() {
+            if (campaignStage !== 'level2Verifying') return;
+            campaignStage = 'level2Mission1Complete';
+            window.parent.postMessage({type:'bench-cooled'}, '*');
+            gameState.score += 300;
+            scoreVal.textContent = gameState.score;
+            clearCongratsStyle();
+            quizOverlay.classList.remove('active');
+            mainOverlay.classList.add('active');
+            overlayTitle.textContent = 'MISSION 1 COMPLETE';
+            overlayDesc.textContent =
+                'You investigated a 95\u00B0C shutdown, identified a disconnected CPU cooler fan cable, followed safe repair steps, and verified stable operation. +300 points.';
+            overlayBtn.textContent = 'START MISSION 2';
+            introGuideBtn.style.display = 'block';
+        }
+
+        // LEVEL 3 ADDITION
+        const level3Missions = [
+          { name: "MISSION 1 / FIRST BOOT", intro: "The repaired PC is ready to start. Check firmware, select a boot device, and install an operating system.", steps: [
+            { q: "What should you check in BIOS/UEFI before installing an OS?", options: [
+              {text:"The CPU, RAM, and storage are detected",correct:true,feedback:"Correct. Firmware checks help confirm essential hardware is recognized."},
+              {text:"Disable cooling fans",correct:false,feedback:"Not quite. Firmware checks help confirm essential hardware is recognized."},
+              {text:"Erase the firmware",correct:false,feedback:"Not quite. Firmware checks help confirm essential hardware is recognized."},
+            ]},
+            { q: "The CPU cooler was repaired in Level 2. What should you verify at startup?", options: [
+              {text:"CPU fan operation and safe temperatures",correct:true,feedback:"Correct. Verify the repair before placing the PC under load."},
+              {text:"That the fan cable is removed",correct:false,feedback:"Not quite. Verify the repair before placing the PC under load."},
+              {text:"That thermal warnings are disabled",correct:false,feedback:"Not quite. Verify the repair before placing the PC under load."},
+            ]},
+            { q: "Where should a trusted operating system installer come from?", options: [
+              {text:"The official OS vendor or a verified source",correct:true,feedback:"Correct. Trusted installation media reduces the risk of tampering."},
+              {text:"An unknown download link",correct:false,feedback:"Not quite. Trusted installation media reduces the risk of tampering."},
+              {text:"An unsolicited email attachment",correct:false,feedback:"Not quite. Trusted installation media reduces the risk of tampering."},
+            ]},
+            { q: "How do you start the installer from a bootable USB drive?", options: [
+              {text:"Choose the USB installer in the UEFI boot menu",correct:true,feedback:"Correct. Boot selection determines which device starts the installer."},
+              {text:"Disconnect the SSD while powered on",correct:false,feedback:"Not quite. Boot selection determines which device starts the installer."},
+              {text:"Select the monitor as a boot device",correct:false,feedback:"Not quite. Boot selection determines which device starts the installer."},
+            ]},
+            { q: "What should you do before selecting an installation disk?", options: [
+              {text:"Back up needed data and confirm the target disk",correct:true,feedback:"Correct. Installing an OS can erase data on the chosen disk."},
+              {text:"Format every connected disk",correct:false,feedback:"Not quite. Installing an OS can erase data on the chosen disk."},
+              {text:"Remove all RAM",correct:false,feedback:"Not quite. Installing an OS can erase data on the chosen disk."},
+            ]},
+            { q: "Which drive should hold the new operating system?", options: [
+              {text:"The intended internal SSD",correct:true,feedback:"Correct. The internal SSD is the intended system drive in this scenario."},
+              {text:"The installer USB drive",correct:false,feedback:"Not quite. The internal SSD is the intended system drive in this scenario."},
+              {text:"The CPU cache",correct:false,feedback:"Not quite. The internal SSD is the intended system drive in this scenario."},
+            ]},
+            { q: "Which setup choice helps avoid accidentally deleting another disk?", options: [
+              {text:"Check disk name, capacity, and partitions before confirming",correct:true,feedback:"Correct. Identify the exact target before making destructive changes."},
+              {text:"Choose the first disk without checking",correct:false,feedback:"Not quite. Identify the exact target before making destructive changes."},
+              {text:"Erase every partition on every disk",correct:false,feedback:"Not quite. Identify the exact target before making destructive changes."},
+            ]},
+            { q: "What should happen after installation finishes and the PC restarts?", options: [
+              {text:"Boot into the installed operating system",correct:true,feedback:"Correct. Successful installation includes booting from the internal drive."},
+              {text:"Keep restarting the installer forever",correct:false,feedback:"Not quite. Successful installation includes booting from the internal drive."},
+              {text:"Stop the CPU cooler fan",correct:false,feedback:"Not quite. Successful installation includes booting from the internal drive."},
+            ]},
+            { q: "What should you check if the OS cannot find the network adapter?", options: [
+              {text:"Device detection and trusted drivers",correct:true,feedback:"Correct. A missing or incompatible driver can prevent network access."},
+              {text:"Replace the CPU immediately",correct:false,feedback:"Not quite. A missing or incompatible driver can prevent network access."},
+              {text:"Disable all security controls",correct:false,feedback:"Not quite. A missing or incompatible driver can prevent network access."},
+            ]},
+            { q: "What confirms Mission 1 is ready to hand off to security setup?", options: [
+              {text:"The OS boots, devices are detected, and cooling is stable",correct:true,feedback:"Correct. A stable boot and working hardware establish a usable starting point."},
+              {text:"Only the case lights turn on",correct:false,feedback:"Not quite. A stable boot and working hardware establish a usable starting point."},
+              {text:"The keyboard is unplugged",correct:false,feedback:"Not quite. A stable boot and working hardware establish a usable starting point."},
+            ]},
+          ]},
+          { name: "MISSION 2 / SECURE THE SYSTEM", intro: "Your operating system is running. Secure the computer and verify that it is ready for everyday use.", steps: [
+            { q: "What is an important first step after installing the OS?", options: [
+              {text:"Install trusted OS and driver security updates",correct:true,feedback:"Correct. Updates address known vulnerabilities and compatibility problems."},
+              {text:"Disable all updates",correct:false,feedback:"Not quite. Updates address known vulnerabilities and compatibility problems."},
+              {text:"Share the administrator password",correct:false,feedback:"Not quite. Updates address known vulnerabilities and compatibility problems."},
+            ]},
+            { q: "Which account is best for everyday tasks?", options: [
+              {text:"A standard account with least privilege",correct:true,feedback:"Correct. Least privilege limits damage from mistakes or compromise."},
+              {text:"A shared administrator account",correct:false,feedback:"Not quite. Least privilege limits damage from mistakes or compromise."},
+              {text:"An account without a password",correct:false,feedback:"Not quite. Least privilege limits damage from mistakes or compromise."},
+            ]},
+            { q: "What is a strong sign-in practice?", options: [
+              {text:"Use a unique strong password and MFA where available",correct:true,feedback:"Correct. Strong authentication helps protect accounts."},
+              {text:"Reuse one short password",correct:false,feedback:"Not quite. Strong authentication helps protect accounts."},
+              {text:"Write the password on the monitor",correct:false,feedback:"Not quite. Strong authentication helps protect accounts."},
+            ]},
+            { q: "How should the host firewall be configured?", options: [
+              {text:"Keep it on and allow only necessary traffic",correct:true,feedback:"Correct. A firewall helps limit unwanted network traffic."},
+              {text:"Disable it for every network",correct:false,feedback:"Not quite. A firewall helps limit unwanted network traffic."},
+              {text:"Allow all inbound connections",correct:false,feedback:"Not quite. A firewall helps limit unwanted network traffic."},
+            ]},
+            { q: "What should you do with built-in malware protection?", options: [
+              {text:"Keep protection enabled and definitions current",correct:true,feedback:"Correct. Up-to-date protection helps detect common threats."},
+              {text:"Turn it off permanently",correct:false,feedback:"Not quite. Up-to-date protection helps detect common threats."},
+              {text:"Ignore malware alerts",correct:false,feedback:"Not quite. Up-to-date protection helps detect common threats."},
+            ]},
+            { q: "How should you connect to a home wireless network?", options: [
+              {text:"Use the intended network with WPA2-AES or WPA3 security",correct:true,feedback:"Correct. Verify the network identity and use modern wireless protection."},
+              {text:"Join any similarly named open network",correct:false,feedback:"Not quite. Verify the network identity and use modern wireless protection."},
+              {text:"Turn off Wi-Fi encryption",correct:false,feedback:"Not quite. Verify the network identity and use modern wireless protection."},
+            ]},
+            { q: "Why should you enable automatic updates?", options: [
+              {text:"To receive security fixes promptly",correct:true,feedback:"Correct. Automatic updates reduce exposure to known vulnerabilities."},
+              {text:"To make backups unnecessary",correct:false,feedback:"Not quite. Automatic updates reduce exposure to known vulnerabilities."},
+              {text:"To disable the firewall",correct:false,feedback:"Not quite. Automatic updates reduce exposure to known vulnerabilities."},
+            ]},
+            { q: "What is the safest way to prepare for hardware or disk failure?", options: [
+              {text:"Create and test a backup or recovery plan",correct:true,feedback:"Correct. Recoverable backups protect against data loss."},
+              {text:"Keep only one copy of files",correct:false,feedback:"Not quite. Recoverable backups protect against data loss."},
+              {text:"Assume the SSD cannot fail",correct:false,feedback:"Not quite. Recoverable backups protect against data loss."},
+            ]},
+            { q: "What should you check after security changes?", options: [
+              {text:"Network, drivers, firewall, updates, and system alerts",correct:true,feedback:"Correct. Verify that the PC remains functional and protected."},
+              {text:"Only the wallpaper",correct:false,feedback:"Not quite. Verify that the PC remains functional and protected."},
+              {text:"Only the case lighting",correct:false,feedback:"Not quite. Verify that the PC remains functional and protected."},
+            ]},
+            { q: "What is the final readiness check for this repaired PC?", options: [
+              {text:"Confirm stable temperatures, normal fan operation, and secure settings",correct:true,feedback:"Correct. Readiness includes both hardware stability and security."},
+              {text:"Ignore shutdown warnings",correct:false,feedback:"Not quite. Readiness includes both hardware stability and security."},
+              {text:"Disconnect the cooler fan again",correct:false,feedback:"Not quite. Readiness includes both hardware stability and security."},
+            ]},
+          ]},
+        ];
+
+        function updateLevel3Progress(done, total, label) {
+          let meter = document.getElementById('level3Progress');
+          if (!meter) {
+            meter = document.createElement('div');
+            meter.id = 'level3Progress';
+            meter.className = 'level3-progress-wrap';
+            meter.innerHTML = '<div class="level3-loading-heading">LOADING<span class="level3-loading-dots" aria-hidden="true"></span></div><div class="level3-progress-track" role="progressbar" aria-label="Correct answers completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="level3-progress-fill" id="level3ProgressFill"></div></div><div class="level3-progress-percent" id="level3ProgressPercent">0%</div><div class="level3-progress-detail"><span id="level3ProgressName"></span> \u2014 <span id="level3ProgressCount"></span></div>';
+            quizQuestion.parentNode.insertBefore(meter, quizQuestion);
+          }
+          const percent = Math.round(100 * done / total);
+          const isMission2 = label === 'MISSION 2';
+          meter.classList.toggle('system-status', isMission2);
+          meter.classList.remove('status-yellow', 'status-green', 'system-stable');
+          document.getElementById('level3ProgressName').textContent = label;
+          document.getElementById('level3ProgressCount').textContent = done + ' / ' + total + ' CORRECT';
+          document.getElementById('level3ProgressFill').style.width = isMission2 ? '100%' : percent + '%';
+          const heading = meter.querySelector('.level3-loading-heading');
+          const percentLabel = document.getElementById('level3ProgressPercent');
+          if (isMission2) {
+            const critical = 100 - percent;
+            if (critical <= 60 && critical > 30) meter.classList.add('status-yellow');
+            if (critical <= 30) meter.classList.add('status-green');
+            meter.style.setProperty('--system-recovery', percent + '%');
+            meter.style.setProperty('--system-blink-duration', critical > 60 ? '.65s' : critical > 30 ? '1.35s' : '0s');
+            meter.classList.toggle('system-stable', critical === 0);
+            heading.textContent = critical === 0 ? 'SYSTEM STABLE' : 'SYSTEM CRITICAL';
+            percentLabel.textContent = '';
+            meter.querySelector('[role="progressbar"]').setAttribute('aria-label', 'System recovery completed');
+          } else {
+            heading.innerHTML = 'LOADING<span class="level3-loading-dots" aria-hidden="true"></span>';
+            percentLabel.textContent = percent + '%';
+            meter.querySelector('[role="progressbar"]').setAttribute('aria-label', 'Correct answers completed');
+          }
+          meter.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', percent);
+        }
+
+        const LEVEL3_FINAL_TEST = [
+          {q:"Which firmware interface can confirm CPU, RAM, and SSD detection?",choices:["BIOS/UEFI", "Task Manager", "Web browser", "Audio mixer"],correct:0,topic:"firmware"},
+          {q:"What should you verify after repairing a CPU cooler?",choices:["Fan operation and safe CPU temperature", "Maximum screen brightness", "SSD color", "Keyboard layout"],correct:0,topic:"cooling"},
+          {q:"Where should OS installation media be obtained?",choices:["Official or verified source", "Random pop-up advertisement", "Unknown attachment", "Untrusted mirror"],correct:0,topic:"media"},
+          {q:"How do you start a bootable installer USB?",choices:["Select it in the boot menu", "Select the monitor", "Unplug RAM", "Disable storage"],correct:0,topic:"boot"},
+          {q:"What should happen before changing disk partitions?",choices:["Back up important data", "Disable the CPU fan", "Remove the power supply", "Turn off the monitor"],correct:0,topic:"disk"},
+          {q:"Where should the OS be installed in this scenario?",choices:["The intended internal SSD", "The installer USB", "RAM", "CPU cache"],correct:0,topic:"disk"},
+          {q:"What indicates a successful OS installation?",choices:["The PC boots into the installed OS", "The installer loops forever", "The CPU fan stops", "The SSD disappears"],correct:0,topic:"boot"},
+          {q:"What is a good source for missing device drivers?",choices:["Hardware manufacturer or OS update service", "Unknown driver pop-up", "Unverified email attachment", "Any social media link"],correct:0,topic:"drivers"},
+          {q:"Why install security updates?",choices:["To fix known vulnerabilities", "To disable encryption", "To remove backups", "To stop the firewall"],correct:0,topic:"updates"},
+          {q:"Which account type is best for routine work?",choices:["Standard user", "Shared administrator", "Guest with no password", "Unrestricted root login"],correct:0,topic:"accounts"},
+          {q:"Which sign-in setup is stronger?",choices:["Unique password plus MFA", "Reused short password", "No password", "Shared password"],correct:0,topic:"accounts"},
+          {q:"How should a host firewall be set?",choices:["Enabled with only needed connections allowed", "Off on every network", "Allow all inbound traffic", "Disabled after updates"],correct:0,topic:"firewall"},
+          {q:"Which wireless configuration is preferable?",choices:["Verified network with WPA2-AES or WPA3", "Unknown open hotspot", "Unencrypted network", "Any similarly named SSID"],correct:0,topic:"wifi"},
+          {q:"What protects files if a drive fails?",choices:["Tested backups", "A brighter monitor", "Disabling updates", "Ignoring errors"],correct:0,topic:"backup"},
+          {q:"What completes the final system check?",choices:["Verify temperatures, drivers, network, updates, and security", "Check wallpaper only", "Ignore system warnings", "Disconnect the CPU fan"],correct:0,topic:"verification"},
+        ];
+
+        let level3ExamIndex = 0;
+        let level3ExamQuestions = [];
+        function startLevel3Assessment() {
+          document.getElementById("level3Progress")?.remove();
+          clearCongratsStyle();
+          mainOverlay.classList.remove("active");
+          campaignStage = "level3Assessment";
+          level3ExamIndex = 0;
+          level3ExamQuestions = shuffleItems(LEVEL3_FINAL_TEST);
+          showLevel3AssessmentStep();
+        }
+        function showLevel3AssessmentStep() {
+          if (level3ExamIndex >= level3ExamQuestions.length) {
+            finishLevel3Assessment();
+            return;
+          }
+          const quiz = level3ExamQuestions[level3ExamIndex];
+          quizOverlay.classList.add("active");
+          quizTitle.textContent = `FINAL MISSION ASSESSMENT (${level3ExamIndex + 1} / ${level3ExamQuestions.length})`;
+          quizQuestion.textContent = quiz.q;
+          quizChoices.innerHTML = "";
+          const choices = shuffleItems(quiz.choices.map((label, i) => ({label, correct:i===quiz.correct})));
+          choices.forEach(answer => {
+            const btn = document.createElement("button");
+            btn.className = "quiz-btn";
+            btn.textContent = answer.label;
+            btn.addEventListener("click", () => {
+              record(3,'Final assessment',quiz.q,answer.label,quiz.choices[quiz.correct],answer.correct);
+              const advance = () => { level3ExamIndex++; showLevel3AssessmentStep(); };
+              if (answer.correct) {
+                playSound("success");
+                gameState.score += 150;
+                scoreVal.textContent = gameState.score;
+                advance();
+              } else {
+                playSound("click");
+                quizQuestion.textContent = "Not quite. Review the topic, then try this same question again.";
+                quizChoices.innerHTML = "";
+                const review = document.createElement("button");
+                review.className = "quiz-btn";
+                review.textContent = "\u{1F4D6} REVIEW THIS TOPIC";
+                review.addEventListener("click", () => {
+                  populateGuide();
+                  guideModal.classList.add("active");
+                  const topic = document.querySelector(`[data-level3-topic="${quiz.topic}"]`);
+                  if (topic) topic.scrollIntoView({block:"start"});
+                });
+                const next = document.createElement("button");
+                next.className = "btn";
+                next.textContent = "TRY AGAIN";
+                next.addEventListener("click", showLevel3AssessmentStep);
+                quizChoices.append(review, next);
+              }
+            });
+            quizChoices.appendChild(btn);
+          });
+        }
+
+        // GOLD POP-UP #3: After the final question at the end of Level 3
+        function finishLevel3Assessment() {
+          if (campaignStage !== "level3Assessment") return;
+          campaignStage = "level3Complete";
+          quizOverlay.classList.remove("active");
+          showGoldCongrats(
+            "CONGRATULATIONS! LEVEL 3 COMPLETE",
+            "You completed every mission and answered the final assessment question! Final score: " + gameState.score + " PTS.",
+            "REPLAY CAMPAIGN",
+            true
+          );
+            publishReport(3);
+        }
+
+        let level3Paused = false;
+        function setLevel3Dashboard(enabled) {
+          const container = document.querySelector('.game-container');
+          const dashboard = container.querySelector('.dashboard');
+          container.style.setProperty('--level3-overlay-top', (dashboard.offsetTop + dashboard.offsetHeight) + 'px');
+          container.classList.toggle('level3-mode', enabled);
+          container.style.setProperty('--level3-overlay-top', (dashboard.offsetTop + dashboard.offsetHeight) + 'px');
+          document.querySelector('.heat-container').style.visibility = enabled ? 'hidden' : 'visible';
+          document.getElementById('pauseBtn').textContent = '\u23F8';
+          level3Paused = false;
+        }
+        let level3MissionIndex = 0;
+        let level3StepIndex = 0;
+        function startLevel3() {
+          initAudio();
+          startContinuousMusic();
+          clearRoundBriefing();
+          clearCongratsStyle();
+          cyberDesktop.hidden = true;
+          document.querySelector('.play-area').classList.remove('cyber-active');
+          setLevel3Dashboard(true);
+          campaignStage = 'level3Intro';
+          gameState.isPlaying = false;
+          gameState.isPaused = false;
+          clearInterval(gameState.timerInterval);
+          gameState.timerInterval = null;
+          quizOverlay.classList.remove('active');
+          mainOverlay.classList.remove('overheat');
+          mainOverlay.classList.add('active');
+          roundLabel.textContent = 'LEVEL 3';
+          overlayTitle.textContent = 'CONFIGURE & SECURE YOUR PC';
+          overlayDesc.textContent = 'Complete the loading bar by answering each question correctly.';
+          overlayBtn.textContent = 'START MISSION 1';
+          introGuideBtn.style.display = 'block';
+        }
+        function startLevel3Mission(index) {
+          initAudio();
+          startContinuousMusic();
+          clearCongratsStyle();
+          level3MissionIndex = index;
+          level3StepIndex = 0;
+          campaignStage = 'level3MissionIntro';
+          roundLabel.textContent = 'LEVEL 3 / MISSION ' + (index + 1);
+          mainOverlay.classList.add('active');
+          overlayTitle.textContent = level3Missions[index].name;
+          overlayDesc.textContent = index === 0
+            ? 'Complete the loading bar by answering each question correctly.'
+            : 'The system is critical, and every correct answer helps stabilize it.';
+          overlayBtn.textContent = 'BEGIN MISSION';
+        }
+        function level3NextStep() {
+          const mission = level3Missions[level3MissionIndex];
+          if (level3StepIndex >= mission.steps.length) {
+            gameState.score += 300;
+            scoreVal.textContent = gameState.score;
+            clearCongratsStyle();
+            quizOverlay.classList.remove('active');
+            mainOverlay.classList.add('active');
+            if (level3MissionIndex === 0) {
+              campaignStage = 'level3Mission1Complete';
+              overlayTitle.textContent = 'MISSION 1 COMPLETE';
+              overlayDesc.textContent = 'You verified the hardware, booted trusted installation media, selected the correct drive, and started the operating system. +300 points.';
+              overlayBtn.textContent = 'START MISSION 2';
+            } else {
+              campaignStage = 'level3Mission2Complete';
+              overlayTitle.textContent = 'MISSION 2 COMPLETE';
+              overlayDesc.textContent = 'You secured and verified the PC. +300 points. FINAL MISSION ASSESSMENT: Answer all 15 questions correctly. Questions and answer choices are shuffled. If you answer incorrectly, review the topic and retry the same question. There is no timer.';
+              overlayBtn.textContent = 'BEGIN FINAL MISSION';
+            }
+            return;
+          }
+          campaignStage = 'level3Active';
+          const step = mission.steps[level3StepIndex];
+          updateLevel3Progress(level3StepIndex, mission.steps.length, 'MISSION ' + (level3MissionIndex + 1));
+          showMissionChoice(mission.name + ' (' + (level3StepIndex + 1) + '/' + mission.steps.length + ')', step.q, shuffleItems(step.options), () => {
+            level3StepIndex++;
+            updateLevel3Progress(level3StepIndex, mission.steps.length, 'MISSION ' + (level3MissionIndex + 1));
+            level3NextStep();
+          });
+        }
+        function replayCampaign() {
+          attempts.forEach(list=>list.length=0);
+          window.parent.postMessage({type:'bench-replay'}, '*');
+          setLevel3Dashboard(false);
+          clearCongratsStyle();
+          campaignStage = 'level1';
+          gameState.round = 1;
+          gameState.score = 0;
+          gameState.finalTestIndex = 0;
+          scoreVal.textContent = '0';
+          showRoundBriefing();
+        }
+
+        function handlePartPlacement(draggedId, targetSocketId) {
+            if (gameState.round === 3 || campaignStage.startsWith('level2')) {
+                return;
+            }
+            if (!gameState.isPlaying || gameState.isPaused) return;
+
+            if (gameState.placedParts.has(draggedId)) return;
+            const nameOf = id => HARDWARE_DB.find(p=>p.id===id)?.name;
+            if (!nameOf(draggedId) || !nameOf(targetSocketId)) return;
+            record(1,'Parts tray '+gameState.round,'Find the slot for '+nameOf(draggedId),nameOf(targetSocketId),nameOf(draggedId),draggedId===targetSocketId);
+            if (draggedId === targetSocketId && !gameState.placedParts.has(draggedId)) {
+                gameState.placedParts.add(draggedId);
+                playSound('snap');
+                gameState.score += 100;
+                scoreVal.textContent = gameState.score;
+                gameState.heat = Math.max(0, gameState.heat - 14);
+                renderSidebar(); renderMotherboard();
+                if (gameState.placedParts.size === gameState.requiredParts.length) completeRound();
+            } else {
+                playSound('click');
+            }
+        }
+
+        function completeRound() {
+            gameState.isPlaying = false;
+            clearInterval(gameState.timerInterval);
+            playSound('success');
+
+            if (gameState.round === 1 || gameState.round === 2) {
+                triggerMiniQuiz();
+            } else {
+                gameState.finalTestIndex = 0;
+                gameState.examQuestions = shuffleItems(ULTIMATE_FINAL_TEST.map((question, originalIndex) => ({
+                    ...question,
+                    topicId: HARDWARE_DB[originalIndex].id
+                })));
+                triggerFinalTestStep();
+            }
+        }
+
+        function showIncorrectAnswerReview(quiz, topicId, continueAssessment) {
+            playSound('click');
+            quizQuestion.textContent =
+                'Not quite. Correct answer: ' + quiz.choices[quiz.correct] +
+                '. Review the topic below, then continue.';
+            quizChoices.innerHTML = '';
+
+            const reviewButton = document.createElement('button');
+            reviewButton.className = 'quiz-btn';
+            reviewButton.textContent = '\u{1F4D6} REVIEW THIS TOPIC';
+            reviewButton.addEventListener('click', () => {
+                populateGuide();
+                guideModal.classList.add('active');
+                const topic = document.querySelector('[data-review-topic="' + topicId + '"]');
+                if (topic) topic.scrollIntoView({ block: 'start' });
+            });
+
+            const continueButton = document.createElement('button');
+            continueButton.className = 'btn';
+            continueButton.textContent = 'CONTINUE ASSESSMENT';
+            continueButton.addEventListener('click', continueAssessment);
+            quizChoices.append(reviewButton, continueButton);
+        }
+
+        function triggerMiniQuiz() {
+            quizOverlay.classList.add('active');
+            quizTitle.textContent = `LEVEL 1 (${gameState.round}/1-3) MINI-QUIZ (1.5x PTS)`;
+            const quizSet = MINI_QUIZZES[gameState.round - 1];
+            const quiz = quizSet[Math.floor(Math.random() * quizSet.length)];
+            quizQuestion.textContent = quiz.q;
+            quizChoices.innerHTML = '';
+            quiz.choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.textContent = choice;
+                btn.addEventListener('click', () => {
+                    record(1,'Mini-quiz',quiz.q,choice,quiz.choices[quiz.correct],index===quiz.correct);
+                    const finishMiniQuiz = () => {
+                        quizOverlay.classList.remove('active');
+                        showRoundCompleteModal();
+                    };
+                    if (index === quiz.correct) {
+                        playSound('success');
+                        gameState.score += 200;
+                        scoreVal.textContent = gameState.score;
+                        finishMiniQuiz();
+                    } else {
+                        const correctName = quiz.choices[quiz.correct];
+                        const topic = HARDWARE_DB.find(part =>
+                            part.name.toLowerCase() === correctName.toLowerCase()
+                        );
+                        showIncorrectAnswerReview(quiz, topic ? topic.id : 'board', finishMiniQuiz);
+                    }
+                });
+                quizChoices.appendChild(btn);
+            });
+        }
+
+        function shuffleItems(items) {
+            const shuffled = [...items];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function triggerFinalTestStep() {
+            quizOverlay.classList.add('active');
+            quizTitle.textContent = `ULTIMATE FINAL EXAM (${gameState.finalTestIndex + 1} / ${gameState.examQuestions.length})`;
+            const quiz = gameState.examQuestions[gameState.finalTestIndex];
+            quizQuestion.textContent = quiz.q;
+            quizChoices.innerHTML = '';
+
+            const answers = shuffleItems(quiz.choices.map((label, index) => ({
+                label,
+                correct: index === quiz.correct
+            })));
+
+            answers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.textContent = answer.label;
+                btn.addEventListener('click', () => {
+                    record(1,'Final exam',quiz.q,answer.label,quiz.choices[quiz.correct],answer.correct);
+                    const advanceExam = () => {
+                        quizOverlay.classList.remove('active');
+                        gameState.finalTestIndex++;
+                        if (gameState.finalTestIndex < gameState.examQuestions.length) {
+                            triggerFinalTestStep();
+                        } else {
+                            showVictoryModal();
+                        }
+                    };
+                    if (answer.correct) {
+                        playSound('success');
+                        gameState.score += 150;
+                        scoreVal.textContent = gameState.score;
+                        advanceExam();
+                    } else {
+                        showIncorrectAnswerReview(quiz, quiz.topicId, advanceExam);
+                    }
+                });
+                quizChoices.appendChild(btn);
+            });
+        }
+
+        function showRoundCompleteModal() {
+            clearRoundBriefing();
+            clearCongratsStyle();
+            mainOverlay.classList.add('active');
+            overlayTitle.textContent = `LEVEL 1 (${gameState.round}/1-3) COMPLETED!`;
+            overlayDesc.textContent = `All parts installed successfully! Score: ${gameState.score} PTS.`;
+            gameState.round++;
+            overlayBtn.textContent = "START " + gameState.round + "/1-3";
+            introGuideBtn.style.display = "none";
+        }
+
+        // GOLD POP-UP #1: After completing the 13-part final quiz at the end of Level 1
+        function showVictoryModal() {
+            campaignStage = 'level1Complete';
+            gameState.isPlaying = false;
+            gameState.isPaused = false;
+            showGoldCongrats(
+                "CONGRATULATIONS! LEVEL 1 COMPLETE",
+                `All 13 hardware and setup activities completed, and you finished the 13-part final exam! Score: ${gameState.score} PTS. Next assignment: protect the computer you built.`,
+                "BEGIN LEVEL 2",
+                true
+            );
+            publishReport(1);
+        }
+
+        // GOLD POP-UP #2: After completing Level 2 (Mission 1 & Mission 2)
+        function showLevel2Congrats() {
+            campaignStage = 'level2Complete';
+            gameState.score += 400;
+            scoreVal.textContent = gameState.score;
+            quizOverlay.classList.remove('active');
+            showGoldCongrats(
+                "CONGRATULATIONS! LEVEL 2 COMPLETE",
+                `You investigated the cooling failure, diagnosed and contained the suspicious activity, and verified recovery! Score: ${gameState.score} PTS.`,
+                "BEGIN LEVEL 3",
+                true
+            );
+            publishReport(2);
+            overlayBtn.focus();
+        }
+
+        function startLevel2() {
+            initAudio();
+            startContinuousMusic();
+            clearRoundBriefing();
+            clearCongratsStyle();
+            campaignStage = 'level2';
+            gameState.isPlaying = false;
+            gameState.isPaused = false;
+
+            clearInterval(gameState.timerInterval);
+            gameState.timerInterval = null;
+
+            gameState.selectedPartId = null;
+            gameState.heat = 0;
+            heatFill.style.width = '0%';
+
+            roundLabel.textContent = "LEVEL 2";
+            scoreVal.textContent = gameState.score;
+            overlayTitle.textContent = "PROTECT YOUR SYSTEM";
+            overlayDesc.textContent =
+                `Your Level 1 score carries forward: ${gameState.score} PTS. Investigate your assembled computer and respond to a cooling-system failure.`;
+            overlayBtn.textContent = "START MISSION 1";
+            introGuideBtn.style.display = "block";
+            mainOverlay.classList.add('active');
+            // Finish setting up the briefing before handing control to the workshop.
+            window.parent.postMessage({type:'bench-overheat'}, '*');
+        }
+
+        function startMission1() {
+            initAudio();
+            startContinuousMusic();
+            clearRoundBriefing();
+            clearCongratsStyle();
+            campaignStage = 'level2Mission1';
+            roundLabel.textContent = "LEVEL 2 / MISSION 1";
+            overlayTitle.textContent = "SYSTEM OVERHEATING";
+            overlayDesc.innerHTML = `
+                <span style="color: #ef4444; font-weight: bold;">
+                    \u26A0 CRITICAL SYSTEM WARNING
+                </span>
+                <span style="display: block; margin-top: 10px;">
+                    Your computer is shutting down unexpectedly.
+                </span>
+                <span style="display: block; color: #ef4444;
+                             font-size: 20px; font-weight: bold;
+                             margin: 12px 0;">
+                    CPU TEMPERATURE: 95\u00B0C (203\u00B0F)
+                </span>
+                <span style="display: block; margin-top: 12px;">
+                    <strong style="color: #f59e0b;">
+                        WHAT YOU NEED TO KNOW
+                    </strong>
+                    <span style="display: block; margin-top: 5px;">
+                        CPU temperatures vary depending on the
+                        processor and workload. High temperatures
+                        combined with unexpected shutdowns may
+                        indicate a cooling problem.
+                    </span>
+                </span>
+                <span style="display: block; margin-top: 12px;">
+                    <strong style="color: #00e5ff;">
+                        YOUR MISSION
+                    </strong>
+                    <span style="display: block; margin-top: 5px;">
+                        Investigate the system, identify the cause,
+                        and restore normal operation.
+                    </span>
+                </span>
+            `;
+            overlayBtn.textContent = "BEGIN INVESTIGATION";
+            mainOverlay.classList.add('overheat');
+            mainOverlay.classList.add('active');
+        }
+
+        function beginInvestigation() {
+            initAudio();
+            startContinuousMusic();
+            clearRoundBriefing();
+            clearCongratsStyle();
+            campaignStage = 'level2Investigating';
+            missionInspected.clear();
+            mainOverlay.classList.remove('active', 'overheat', 'congrats-gold');
+            quizOverlay.classList.remove('active');
+            gameState.isPlaying = false;
+            roundLabel.textContent = 'LEVEL 2 / INVESTIGATE';
+            renderMotherboard();
+            renderMissionSidebar();
+        }
+
+        const ROUND3_REVIEW = [
+            {
+                title: 'Accessories: Connecting peripherals',
+                points: [
+                    'A peripheral is a device connected to the computer, such as a monitor, keyboard, mouse, or speakers.',
+                    'A monitor uses a compatible video output such as HDMI or DisplayPort. In this game, the dedicated graphics card provides the active display output, so connect the monitor to the GPU.',
+                    'A standard wired USB keyboard and USB mouse connect to available compatible USB ports. They do not connect to RAM slots, SATA connectors, or CPU fan headers.',
+                    'Check both the connector type and the device purpose. Some computers also support wireless keyboards and mice.'
+                ]
+            },
+            {
+                title: 'BIOS/UEFI: Firmware verification',
+                points: [
+                    'Legacy BIOS is system firmware. UEFI defines a modern firmware interface implemented by system firmware on newer PCs. Both support hardware initialization and the handoff to the operating system boot process.',
+                    'Firmware is stored in nonvolatile memory on the motherboard. It is not a separate part you drag into a socket during assembly.',
+                    'Before the operating system loads, firmware initializes hardware and can show detected processor, installed memory, and storage devices.',
+                    'In our simulated setup, check the CPU (Intel Core i5), memory (16 GB RAM), SSD (512 GB), and HDD (1 TB). These specifications are fictional training examples.',
+                    'Verifying detection means confirming the system recognizes the devices; it does not prove every component is healthy or that the operating system is configured correctly.'
+                ]
+            },
+            {
+                title: 'WiFi: Adapter and network security',
+                points: [
+                    'Wireless networking may be built into the motherboard or supplied by an additional PCIe or USB adapter. This game assumes the motherboard already has integrated WiFi.',
+                    'If integrated WiFi is functional, a second wireless card is not required. A real system may also need antennas, drivers, or an enabled adapter.',
+                    'After the operating system starts, check its network or device settings to confirm the wireless adapter is recognized and enabled.',
+                    'Connect only to a trusted network. Prefer WPA3-Personal when available, or WPA2 with AES encryption as a fallback.',
+                    'An open or similarly named network may be unsafe. Encryption protects the wireless connection, but you should still verify you selected the intended network.'
+                ]
+            }
+        ];
+
+        function populateGuide() {
+            const list = document.getElementById('guideContentList');
+            list.innerHTML = '';
+
+            function addSection(title) {
+                const heading = document.createElement('h4');
+                heading.className = 'guide-section-title';
+                heading.textContent = title;
+                list.appendChild(heading);
+            }
+
+            addSection('LEVEL 1 (1-3) \u00B7 HARDWARE & SETUP REFERENCE (13 TOPICS)');
+            HARDWARE_DB.forEach(part => {
+                const item = document.createElement('div');
+                item.className = 'guide-item';
+                const name = document.createElement('h4');
+                name.textContent = part.name;
+                const description = document.createElement('p');
+                description.textContent = part.desc;
+                item.dataset.reviewTopic = part.id;
+                item.append(name, description);
+                list.appendChild(item);
+            });
+
+            addSection('LEVEL 1 (3/1-3) \u00B7 SYSTEM SETUP REVIEW');
+            ROUND3_REVIEW.forEach(topic => {
+                const item = document.createElement('div');
+                item.className = 'guide-item';
+                const name = document.createElement('h4');
+                name.textContent = topic.title;
+                const bullets = document.createElement('ul');
+                topic.points.forEach(point => {
+                    const li = document.createElement('li');
+                    li.textContent = point;
+                    bullets.appendChild(li);
+                });
+                item.append(name, bullets);
+                list.appendChild(item);
+            });
+
+            addSection('LEVEL 2 \u00B7 MISSION 1 COOLING TROUBLESHOOTING');
+            const mission = document.createElement('div');
+            mission.className = 'guide-item';
+            const missionTitle = document.createElement('h4');
+            missionTitle.textContent = 'Investigate before replacing parts';
+            const missionText = document.createElement('p');
+            missionText.textContent = 'A high CPU temperature with unexpected shutdowns suggests a cooling problem, but temperature alone does not identify the cause. Inspect evidence, power down and disconnect the computer before checking internal fan connections, and verify normal operation after a repair.';
+            mission.append(missionTitle, missionText);
+            list.appendChild(mission);
+
+            addSection('LEVEL 2 \u00B7 MISSION 2 CYBER INVESTIGATION');
+            [...CYBER_TOOLS, ...CYBER_RESPONSE].forEach(topic => {
+                const item = document.createElement('div');
+                item.className = 'guide-item';
+                item.dataset.reviewTopic = topic.id;
+                const title = document.createElement('h4');
+                title.textContent = topic.title;
+                const description = document.createElement('p');
+                description.textContent = topic.guide;
+                item.append(title, description);
+                list.appendChild(item);
+            });
+
+            addSection('LEVEL 3 \u00B7 MISSION 1: FIRST BOOT & OS INSTALLATION');
+            const level3Guide = [
+              {topic:'firmware', title:'BIOS/UEFI hardware checks', points:['Confirm CPU, RAM and storage are detected in firmware.','Check CPU cooler fan operation and temperatures after the Level 2 repair.']},
+              {topic:'cooling', title:'Cooling verification', points:['Confirm the CPU fan spins as expected and that temperature remains within safe limits.','Stop and investigate if overheating or shutdown warnings return.']},
+              {topic:'media', title:'Trusted installation media', points:['Get the installer from an official or verified source.','Use a bootable USB prepared according to the OS vendor instructions.']},
+              {topic:'boot', title:'Boot order and first startup', points:['Choose the installer USB from the UEFI boot menu.','After installation, boot from the intended internal drive into the new OS.']},
+              {topic:'disk', title:'Drive selection and backups', points:['Back up important files before installation; formatting or partition changes can erase data.','Check the target drive name, capacity and partitions before confirming.']},
+              {topic:'drivers', title:'Device drivers', points:['Check that network, display and other devices are detected.','Obtain missing drivers from the OS update service or the hardware manufacturer.']},
+            ];
+            const level3GuideMission2 = [
+              {topic:'updates', title:'System and security updates', points:['Install trusted operating system and driver updates.','Enable automatic security updates where appropriate.']},
+              {topic:'accounts', title:'Account security', points:['Use a standard account for everyday work and administrator privileges only when needed.','Use unique strong passwords and multifactor authentication where supported.']},
+              {topic:'firewall', title:'Firewall and malware protection', points:['Keep the host firewall enabled; allow only necessary network traffic.','Keep built-in malware protection active and updated.']},
+              {topic:'wifi', title:'Secure Wi-Fi', points:['Verify the intended network name before connecting.','Use WPA2-AES or WPA3 rather than an unencrypted network.']},
+              {topic:'backup', title:'Backups and recovery', points:['Create a backup or recovery plan and test that files can be restored.','Keep important data recoverable if the drive fails or malware strikes.']},
+              {topic:'verification', title:'Final system readiness', points:['Verify temperatures, fan operation, drivers, network access, updates and security settings.','Investigate warnings rather than assuming a successful boot means everything is safe.']}
+            ];
+            function addLevel3GuideEntries(entries) {
+                entries.forEach(entry => {
+                  const item = document.createElement('div');
+                  item.className = 'guide-item';
+                  item.dataset.level3Topic = entry.topic;
+                  const heading = document.createElement('h4');
+                  heading.textContent = entry.title;
+                  const points = document.createElement('ul');
+                  entry.points.forEach(point => {
+                    const li = document.createElement('li');
+                    li.textContent = point;
+                    points.appendChild(li);
+                  });
+                  item.append(heading, points);
+                  list.appendChild(item);
+                });
+            }
+            addLevel3GuideEntries(level3Guide);
+            addSection('LEVEL 3 \u00B7 MISSION 2: SECURE & VERIFY YOUR PC');
+            addLevel3GuideEntries(level3GuideMission2);
+        }
+
+        overlayBtn.addEventListener('click', () => {
+            initAudio();
+            startContinuousMusic();
+            if (campaignStage === 'level2Mission1Complete') {
+                startMission2();
+                return;
+            }
+            if (campaignStage === 'level2Complete') { startLevel3(); return; }
+            if (campaignStage === 'level3Intro') { startLevel3Mission(0); return; }
+            if (campaignStage === 'level3MissionIntro') {
+                mainOverlay.classList.remove('active');
+                level3NextStep();
+                return;
+            }
+            if (campaignStage === 'level3Mission1Complete') { startLevel3Mission(1); return; }
+            if (campaignStage === 'level3Mission2Complete') { startLevel3Assessment(); return; }
+            if (campaignStage === 'level3Complete') { replayCampaign(); return; }
+            if (campaignStage === 'level1Complete') {
+                startLevel2();
+                return;
+            }
+            if (campaignStage === 'level2') {
+                startMission1();
+                return;
+            }
+            if (campaignStage === 'level2Mission1') {
+                beginInvestigation();
+                return;
+            }
+            if (gameState.isPaused) {
+                gameState.isPaused = false;
+                document.getElementById('pauseBtn').textContent = '\u23F8';
+                mainOverlay.classList.remove('active');
+                return;
+            }
+
+            // Show short briefing first, then launch the step on click
+            if (!pendingRoundBriefing && mainOverlay.classList.contains('welcome-screen')) {
+                showRoundBriefing();
+                return;
+            }
+            if (pendingRoundBriefing) {
+                startRound();
+                return;
+            }
+            if (overlayBtn.textContent.startsWith('START ')) {
+                showRoundBriefing();
+                return;
+            }
+
+            startRound();
+        });
+
+        introGuideBtn.addEventListener('click', () => { playSound('click'); populateGuide(); guideModal.classList.add('active'); });
+
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('soundToggleBtn').textContent = gameState.soundEnabled ? '\u{1F50A}' : '\u{1F507}';
+            playSound('click');
+        });
+        document.getElementById('bgmToggleBtn').addEventListener('click', toggleBGM);
+        document.getElementById('guideBtn').addEventListener('click', () => { playSound('click'); populateGuide(); guideModal.classList.add('active'); });
+        document.getElementById('closeGuideBtn').addEventListener('click', () => { playSound('click'); guideModal.classList.remove('active'); });
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            if (!gameState.isPlaying) return;
+            gameState.isPaused = !gameState.isPaused;
+            document.getElementById('pauseBtn').textContent = gameState.isPaused ? '\u25B6' : '\u23F8';
+            if (gameState.isPaused) {
+                clearRoundBriefing();
+                clearCongratsStyle();
+                mainOverlay.classList.add('active');
+                overlayTitle.textContent = "GAME PAUSED"; overlayDesc.textContent = "Take a break."; overlayBtn.textContent = "RESUME";
+                introGuideBtn.style.display = "none";
+            } else { mainOverlay.classList.remove('active'); }
+            playSound('click');
+        });
+
+        // LEVEL 1 (3/1-3): ACCESSORIES AND WIFI SETUP
+        const SETUP_ACTIVITIES = {
+            accessories: {
+                title: 'CONNECT EXTERNAL PERIPHERALS',
+                intro: 'The computer is assembled. Choose the appropriate connection for each peripheral. In this scenario, the dedicated graphics card is the active video output.',
+                steps: [
+                    { prompt: 'Where should you connect the monitor video cable?',
+                      choices: ['To a video output on the graphics card (HDMI/DisplayPort)', 'To a USB-A data port', 'To the power supply AC inlet'], correct: 0,
+                      why: 'A monitor receives video from a compatible display output. With a dedicated GPU in use, connect to its video port.' },
+                    { prompt: 'Which connection is appropriate for a standard wired USB keyboard?',
+                      choices: ['A SATA data connector', 'An available USB port', 'The CPU fan header'], correct: 1,
+                      why: 'A wired USB keyboard connects to a compatible USB port.' },
+                    { prompt: 'Where should a standard wired USB mouse connect?',
+                      choices: ['An available USB port', 'A PCIe power connector', 'The motherboard RAM slot'], correct: 0,
+                      why: 'A wired USB mouse connects to a compatible USB port.' }
+                ]
+            },
+            wifi: {
+                title: 'VERIFY WIRELESS CONNECTIVITY',
+                intro: 'This simulated motherboard includes integrated WiFi. You do not need to install a second wireless chip. Verify the adapter and choose a secure connection.',
+                steps: [
+                    { prompt: 'The motherboard already has working integrated WiFi. What additional WiFi hardware must you install?',
+                      choices: ['A second WiFi card is always required', 'None, provided the integrated adapter is functional', 'A second CPU'], correct: 1,
+                      why: 'Integrated WiFi can provide wireless networking without an additional expansion card.' },
+                    { prompt: 'Where can you confirm the wireless adapter is recognized after the operating system starts?',
+                      choices: ['Only in the power supply', 'Only by looking at the case fan', 'In the operating system network adapter/device settings'], correct: 2,
+                      why: 'Operating system device and network settings can show whether the wireless adapter is recognized and enabled.' },
+                    { prompt: 'Which wireless network configuration is the best option here?',
+                      choices: ['Join the trusted network using WPA3-Personal, or WPA2-AES when WPA3 is unavailable', 'Disable encryption for better speed', 'Connect to any similarly named open network'], correct: 0,
+                      why: 'Use a trusted network and strong wireless encryption. WPA3 is preferred when supported; WPA2-AES is an acceptable fallback.' }
+                ]
+            }
+        };
+
+        function finishRound3Activity(partId) {
+            if (gameState.round !== 3 || !gameState.isPlaying || gameState.placedParts.has(partId)) return;
+            gameState.placedParts.add(partId);
+            gameState.score += 100;
+            scoreVal.textContent = gameState.score;
+            playSound('success');
+            quizOverlay.classList.remove('active');
+            renderSidebar();
+            renderMotherboard();
+            if (gameState.placedParts.size === gameState.requiredParts.length) completeRound();
+        }
+
+        function openSetupActivity(partId) {
+            const activity = SETUP_ACTIVITIES[partId];
+            if (!activity || gameState.placedParts.has(partId)) return;
+            let stepIndex = 0;
+            quizOverlay.classList.add('active');
+            function showStep() {
+                const step = activity.steps[stepIndex];
+                quizTitle.textContent = activity.title + ` (${stepIndex + 1}/${activity.steps.length})`;
+                quizQuestion.textContent = step.prompt;
+                quizChoices.innerHTML = '';
+                if (stepIndex === 0) {
+                    const intro = document.createElement('div');
+                    intro.className = 'setup-info';
+                    intro.textContent = activity.intro;
+                    quizChoices.appendChild(intro);
+                }
+                const feedback = document.createElement('p');
+                feedback.className = 'setup-status';
+                step.choices.forEach((choice, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quiz-btn';
+                    btn.textContent = choice;
+                    btn.addEventListener('click', () => {
+                        record(1,partId==='wifi'?'Verify wireless connectivity':'Connect external peripherals',step.prompt,choice,step.choices[step.correct],index===step.correct);
+                        if (index !== step.correct) {
+                            playSound('click');
+                            feedback.textContent = 'Not quite. Consider the purpose of the connection and try again.';
+                            return;
+                        }
+                        playSound('success');
+                        quizChoices.innerHTML = '';
+                        quizQuestion.textContent = step.why;
+                        const next = document.createElement('button');
+                        next.className = 'btn';
+                        next.textContent = stepIndex === activity.steps.length - 1 ? 'FINISH SETUP (+100 PTS)' : 'NEXT CHECK';
+                        next.addEventListener('click', () => {
+                            stepIndex++;
+                            if (stepIndex === activity.steps.length) finishRound3Activity(partId);
+                            else showStep();
+                        });
+                        quizChoices.appendChild(next);
+                    });
+                    quizChoices.appendChild(btn);
+                });
+                quizChoices.appendChild(feedback);
+            }
+            showStep();
+        }
+
+        let syncInspection = null;
+        window.addEventListener('message', event=>{
+            if(event.source===window.parent && event.data?.type==='bench-inspected' && syncInspection) syncInspection(event.data.ids);
+        });
+        function openUEFI() {
+            quizOverlay.classList.add('active');
+            quizTitle.textContent = "UEFI FIRMWARE SETUP";
+            quizQuestion.textContent =
+                "Inspect the system information and verify that " +
+                "the CPU, RAM, and storage devices are detected.";
+            quizChoices.innerHTML = '';
+
+            const embedded = window.parent !== window;
+            const ids = ['cpu','ram','ssd','hdd'];
+            const devices = ['CPU • Intel Core i5','RAM • 16 GB','SSD • 512 GB','HDD • 1 TB'];
+            const progress = document.createElement('p');
+            progress.setAttribute('role','status');
+            quizChoices.appendChild(progress);
+            const finishButton = document.createElement('button');
+            finishButton.className = 'btn';
+            finishButton.textContent = 'EXIT UEFI & COMPLETE VERIFICATION';
+            const inspectButton=document.createElement('button');
+            inspectButton.className='btn';
+            inspectButton.textContent='INSPECT THE PC';
+            inspectButton.onclick=()=>window.parent.postMessage({type:'bench-inspect'},'*');
+            if(embedded)quizChoices.appendChild(inspectButton);
+            const boxes = devices.map(device => {
+                const label=document.createElement('label');
+                label.className='quiz-btn firmware-check';
+                const input=document.createElement('input');
+                input.type='checkbox';
+                input.disabled=embedded;
+                label.append(input,document.createTextNode(device+' (Detected)'));
+                quizChoices.appendChild(label);
+                input.onchange=refresh;
+                return input;
+            });
+            function refresh(){
+                const count=boxes.filter(input=>input.checked).length;
+                const pending=boxes.some(input=>input.disabled);
+                progress.textContent=count+' / '+devices.length+' verified • '+(pending?'Inspect the parts in the case first.':'Confirm the detected devices below.');
+                inspectButton.hidden=!pending;
+                finishButton.disabled=count!==devices.length;
+            }
+            syncInspection=inspected=>{
+                boxes.forEach((input,i)=>{
+                    input.disabled=!inspected.includes(ids[i]);
+                    input.checked=!input.disabled;
+                });
+                refresh();
+            };
+            refresh();
+            if(embedded)inspectButton.click();
+            finishButton.onclick=()=>{
+                if(!boxes.every(input=>input.checked))return;
+                finishButton.disabled=true;
+                syncInspection=null;
+                finishRound3Activity('bios');
+            };
+            quizChoices.appendChild(finishButton);
+        }
+
+        const CYBER_TOOLS = [
+            {
+                id: 'tasks', title: 'Task Manager',
+                evidence: ['System CPU usage: 94%', 'SyncAssist.exe \u00B7 PID 4820 \u00B7 81% CPU', 'Document editor \u00B7 5% CPU \u00B7 sluggish'],
+                guide: 'Task Manager shows current resource usage and process IDs (PIDs). High usage can explain poor performance. Use the PID to compare observations from the same time period.',
+                question: 'What can you conclude from this snapshot?',
+                answers: [
+                    ['SyncAssist is the main observed CPU consumer. Inspect its details next.', 'Correct. The CPU reading explains the slowdown and identifies a process to investigate.'],
+                    ['High CPU usage confirms malware.', 'Legitimate processes can also use a lot of CPU. You need corroborating evidence.'],
+                    ['The editor is using most of the CPU.', 'Compare the per-process percentages. The editor is using 5%.']
+                ]
+            },
+            {
+                id: 'devices', title: 'Device Manager',
+                evidence: ['Display adapter \u00B7 working properly', 'Network adapter \u00B7 working properly', 'Storage controller \u00B7 working properly'],
+                guide: 'Device Manager shows whether Windows recognizes devices and reports problems with their drivers or configuration. A normal status covers the listed devices and is limited to what Windows can detect.',
+                question: 'How does this change your investigation?',
+                answers: [
+                    ['No listed device error points to a driver fault. Continue investigating the process.', 'Correct. Device status is one clue. Mission 1 already confirmed the cooling repair.'],
+                    ['The normal network adapter status clears every connection.', 'Device status tells you about the adapter itself. Look in Network Monitor for connections.'],
+                    ['The storage controller needs replacing.', 'There is no status error here that supports replacing it.']
+                ]
+            },
+            {
+                id: 'process', title: 'Process Details',
+                evidence: ['SyncAssist.exe \u00B7 PID 4820', 'Path: C:/Users/Student/AppData/Local/Temp/SyncAssist.exe', 'Publisher: unverified \u00B7 Digital signature: absent', 'Approved software inventory: no matching application'],
+                guide: 'A filename is easy to imitate. Compare the full path, publisher, signature and software inventory. An unsigned file in a temporary folder deserves investigation in context.',
+                question: 'What does this combination of findings justify?',
+                answers: [
+                    ['Flag the process as suspicious and compare it with logs and security findings.', 'Correct. The path, signature and inventory findings raise suspicion. Corroborate the process identity before drawing a conclusion.'],
+                    ['Trust the process because its name sounds like a sync tool.', 'A believable name provides little evidence about the source of a program.'],
+                    ['Declare every unsigned program malicious.', 'Some legitimate programs are unsigned. Look for evidence that supports this specific case.']
+                ]
+            },
+            {
+                id: 'network', title: 'Network Monitor',
+                evidence: ['10:14\u201310:17 \u00B7 repeated outbound connections', 'PID 4820 \u00B7 TCP \u00B7 203.0.113.42:443 (training address)', 'Destination has no match in the approved service inventory'],
+                guide: 'Network tools can show remote addresses, ports and associated processes. Port 443 commonly carries HTTPS. A port and destination give investigative context, while a connection record alone cannot show what data was sent.',
+                question: 'What is the strongest supported interpretation?',
+                answers: [
+                    ['The same process makes repeated outbound connections to an unrecognized destination.', 'Correct. Match the PID and time. The record supports a connection finding while the contents remain unknown.'],
+                    ['Port 443 proves the destination is approved.', 'A common port tells you little about who operates the destination.'],
+                    ['This confirms confidential files were stolen.', 'The record identifies a connection. It does not show which data, if any, was transferred.']
+                ]
+            },
+            {
+                id: 'events', title: 'Event Viewer',
+                evidence: ['10:12 \u00B7 Application log \u00B7 SyncAssist.exe started, PID 4820', '10:13 \u00B7 Support log \u00B7 editor response time exceeded threshold', '10:14 \u00B7 First outbound connection in Network Monitor'],
+                guide: 'Logs help establish a timeline. Match timestamps, process IDs and paths across tools. An event happening first gives you a lead. Compare it with other evidence to evaluate cause.',
+                question: 'What does the log timeline add?',
+                answers: [
+                    ['The process started before the slowdown and outbound connections, which supports investigating a link.', 'Correct. The sequence and matching PID help connect the findings. The timeline alone cannot establish cause.'],
+                    ['The outbound connection happened before the process started.', 'Read the timestamps in order. The process started at 10:12 and the connection appeared at 10:14.'],
+                    ['The timestamps identify the attacker.', 'These records describe local activity and timing. They do not identify a person.']
+                ]
+            },
+            {
+                id: 'security', title: 'Windows Security',
+                evidence: ['10:18 \u00B7 Protection history \u00B7 High-severity training detection', 'Affected file: C:/Users/Student/AppData/Local/Temp/SyncAssist.exe', 'Status: remediation pending \u00B7 Active process still present'],
+                guide: 'Protection history records detections, affected files and remediation status. Match the exact path and other findings. A detection can be a false positive, and pending remediation means follow-up is needed.',
+                question: 'What does this result add to the case?',
+                answers: [
+                    ['A high-severity detection matches the same file and requires escalation.', 'Correct. Combined with the path and observed behavior, the matching detection supports treating this as a suspected endpoint compromise.'],
+                    ['The file was already removed.', 'Remediation is pending, and the process still appears active.'],
+                    ['The detection proves files were stolen.', 'The detection concerns the executable. It does not establish data theft.']
+                ]
+            }
+        ];
+
+        const CYBER_RESPONSE = [
+            {
+                id: 'diagnosis', title: 'Evidence-based diagnosis',
+                evidence: ['Cooling check: 43\u00B0C at light load \u00B7 fan operating normally', 'PID 4820 links the CPU spike and outbound traffic. The process path matches the security detection.'],
+                guide: 'Use multiple independent observations to justify a working diagnosis. Explain the impact you observed and record what still needs investigation.',
+                question: 'Which diagnosis best fits the evidence?',
+                answers: [
+                    ['Suspected endpoint compromise by SyncAssist, with a likely impact on application responsiveness.', 'Correct. Resource usage, software identity, network activity and the matching detection support this working diagnosis.'],
+                    ['The overheating fault returned.', 'Normal temperatures and fan operation point elsewhere. Compare the process and security findings.'],
+                    ['Confirmed theft of user data.', 'The evidence supports escalation for suspected compromise. It does not establish data theft.']
+                ]
+            },
+            {
+                id: 'response', title: 'Contain and escalate',
+                evidence: ['You are the assigned technician. The training playbook authorizes network isolation and requires a handoff to incident response.', 'The affected process is active and remediation is pending.'],
+                guide: 'Follow the incident playbook and your role permissions. Authorized network isolation can limit communication. Document the time, process details, connection and detection, and preserve evidence for the response team.',
+                question: 'What should you do first under this playbook?',
+                answers: [
+                    ['Isolate the workstation from the network, document the evidence and notify incident response.', 'Correct. The simulated workstation is now isolated. The response team receives the timeline, PID, file path, destination and detection status.'],
+                    ['Delete the executable and clear the logs.', 'That would remove evidence the response team may need. Use the approved containment and escalation steps.'],
+                    ['Keep the workstation online and wait for a second alert.', 'The playbook authorizes isolation now. Waiting leaves the suspicious process connected.']
+                ]
+            },
+            {
+                id: 'verify', title: 'Verify recovery',
+                evidence: ['Incident response preserved evidence and completed authorized remediation.', 'Follow-up scan: no active detection \u00B7 CPU near baseline \u00B7 suspicious process absent.', 'Workstation still isolated. Approved reconnection is pending.'],
+                guide: 'Verify recovery with independent checks for both security and normal operation. An isolated host cannot demonstrate normal production traffic. After clearance, confirm monitoring, expected traffic and service function.',
+                question: 'What should happen before closing the incident?',
+                answers: [
+                    ['Obtain clearance, reconnect under monitoring, verify expected traffic and application function, and document the results.', 'Correct. In this simulation, incident response approves reconnection. Monitored checks show expected traffic and the editor responds normally.'],
+                    ['Close the incident as soon as the CPU drops.', 'Lower CPU shows improved performance. Check security status and verify service after authorized reconnection.'],
+                    ['Reconnect immediately because no traffic was seen while isolated.', 'Isolation prevents ordinary network traffic. Obtain clearance and verify traffic after reconnection.']
+                ]
+            },
+            {
+                id: 'cia', title: 'CIA triad and availability',
+                evidence: ['The editor was sluggish during the incident. After recovery, authorized users can work normally again.'],
+                guide: 'Confidentiality protects against unauthorized disclosure. Integrity protects accuracy and guards against unauthorized changes. Availability keeps systems and data usable when authorized users need them.',
+                question: 'Which CIA triad goal was directly affected by the editor slowdown?',
+                answers: [
+                    ['Availability', 'Correct. The slowdown affected timely access to a usable service.'],
+                    ['Confidentiality', 'Confidentiality concerns disclosure. This observation describes impaired use.'],
+                    ['Integrity', 'Integrity concerns accuracy and unauthorized changes. The observed symptom is poor responsiveness.']
+                ]
+            }
+        ];
+
+        const cyberDesktop = document.getElementById('cyberDesktop');
+        const cyberReviewed = new Set();
+
+        function startMission2() {
+            initAudio();
+            startContinuousMusic();
+            clearCongratsStyle();
+            campaignStage = 'level2Cyber';
+            cyberReviewed.clear();
+            mainOverlay.classList.remove('active', 'congrats-gold');
+            roundLabel.textContent = 'LEVEL 2 / MISSION 2';
+            cyberDesktop.hidden = false;
+            document.querySelector('.play-area').classList.add('cyber-active');
+            renderCyberDesktop();
+            cyberDesktop.querySelector('h2').focus();
+        }
+
+        function renderCyberDesktop(focusId) {
+            const tools = document.getElementById('cyberToolList');
+            tools.replaceChildren();
+            document.getElementById('cyberProgress').textContent =
+                cyberReviewed.size + ' of ' + CYBER_TOOLS.length + ' findings interpreted';
+            CYBER_TOOLS.forEach(topic => {
+                const button = document.createElement('button');
+                button.className = 'quiz-btn';
+                button.textContent = topic.title + (cyberReviewed.has(topic.id) ? ' \u2713' : '');
+                button.addEventListener('click', () => showCyberQuestion(topic, () => {
+                    cyberReviewed.add(topic.id);
+                    quizOverlay.classList.remove('active');
+                    renderCyberDesktop(topic.id);
+                }, true));
+                tools.appendChild(button);
+                if (topic.id === focusId) button.focus();
+            });
+            document.getElementById('cyberDiagnose').disabled = cyberReviewed.size !== CYBER_TOOLS.length;
+        }
+
+        function showCyberQuestion(topic, onContinue, allowReturn = false) {
+            quizTitle.textContent = topic.title;
+            quizQuestion.textContent = topic.question;
+            quizChoices.replaceChildren();
+            const evidence = document.createElement('ul');
+            evidence.className = 'setup-info cyber-evidence';
+            evidence.setAttribute('aria-label', 'Simulated evidence');
+            topic.evidence.forEach(line => {
+                const row = document.createElement('li');
+                row.textContent = line;
+                evidence.appendChild(row);
+            });
+            quizChoices.appendChild(evidence);
+            const feedback = document.createElement('p');
+            feedback.className = 'setup-status cyber-feedback';
+            feedback.setAttribute('role', 'status');
+            const next = document.createElement('button');
+            next.className = 'btn';
+            next.textContent = allowReturn ? 'Record finding and return' : 'Continue';
+            next.hidden = true;
+            next.addEventListener('click', onContinue, { once: true });
+
+            const options = document.createElement('div');
+            options.className = 'cyber-options';
+            shuffleItems(topic.answers.map(([label, explanation], index) => ({
+                label, explanation, correct: index === 0
+            }))).forEach(answer => {
+                const button = document.createElement('button');
+                button.className = 'quiz-btn';
+                button.textContent = answer.label;
+                button.addEventListener('click', () => {
+                    record(2,topic.title,topic.question,answer.label,topic.answers[0][0],answer.correct);
+                    feedback.textContent = answer.explanation;
+                    playSound(answer.correct ? 'success' : 'click');
+                    if (answer.correct) {
+                        options.querySelectorAll('button').forEach(option => option.disabled = true);
+                        next.hidden = false;
+                        next.focus();
+                    }
+                });
+                options.appendChild(button);
+            });
+
+            const review = document.createElement('button');
+            review.className = 'quiz-btn';
+            review.textContent = 'Review this topic';
+            review.addEventListener('click', () => {
+                populateGuide();
+                guideModal.classList.add('active');
+                document.querySelector('[data-review-topic="' + topic.id + '"]').scrollIntoView({ block: 'start' });
+                document.getElementById('closeGuideBtn').focus();
+                document.getElementById('closeGuideBtn').addEventListener('click', () => review.focus(), { once: true });
+            });
+            quizChoices.append(options, feedback, next, review);
+            if (allowReturn) {
+                const back = document.createElement('button');
+                back.className = 'quiz-btn';
+                back.textContent = 'Return to desktop';
+                back.addEventListener('click', () => {
+                    quizOverlay.classList.remove('active');
+                    renderCyberDesktop(topic.id);
+                });
+                quizChoices.appendChild(back);
+            }
+            quizOverlay.scrollTop = 0;
+            quizOverlay.classList.add('active');
+            quizTitle.tabIndex = -1;
+            quizTitle.focus({ preventScroll: true });
+        }
+
+        function runCyberResponse(index) {
+            if (index < CYBER_RESPONSE.length) {
+                showCyberQuestion(CYBER_RESPONSE[index], () => runCyberResponse(index + 1));
+                return;
+            }
+            if (campaignStage !== 'level2CyberResponse') return;
+            showLevel2Congrats();
+        }
+
+        document.getElementById('cyberDiagnose').addEventListener('click', () => {
+            if (campaignStage !== 'level2Cyber' || cyberReviewed.size !== CYBER_TOOLS.length) return;
+            campaignStage = 'level2CyberResponse';
+            runCyberResponse(0);
+        });
+
+        window.addEventListener('resize', () => {
+            const container = document.querySelector('.game-container');
+            if (!container.classList.contains('level3-mode')) return;
+            const dashboard = container.querySelector('.dashboard');
+            container.style.setProperty('--level3-overlay-top', (dashboard.offsetTop + dashboard.offsetHeight) + 'px');
+        });
+
+        // Start continuous music as soon as the user first interacts anywhere on the page
+        document.addEventListener('pointerdown', () => {
+            if (gameState.bgmEnabled && !gameState.bgmInterval) {
+                startContinuousMusic();
+            }
+        }, { once: true });
+        updateBgmButtonVisual();
+    </script>
+</body>
+</html>

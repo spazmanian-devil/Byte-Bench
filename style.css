@@ -1,0 +1,274 @@
+#app.monitor-view > :not(canvas) {
+  visibility: hidden;
+}
+#pc-training:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #070d11;
+  border: clamp(4px, 1vw, 15px) solid #202238;
+  box-shadow: inset 0 0 0 2px #417272;
+  padding: 3px;
+  animation: screen-on 0.25s ease-out;
+}
+#pc-training header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: bold 14px monospace;
+  color: #74ead0;
+  letter-spacing: 1px;
+  padding: 6px 12px;
+  background: #171b2a;
+}
+#pc-training button {
+  font: bold 14px monospace;
+  color: #231f32;
+  background: #ffd16a;
+  padding: 9px;
+  cursor: pointer;
+  border: 1px solid #fff1d2;
+}
+#pc-training button:hover {
+  background: #fff1d2;
+}
+#pc-training iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+@keyframes screen-on {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (max-width: 420px) {
+  #pc-training strong {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pc-training:not([hidden]) {
+    animation: none;
+  }
+}
+#bench-report {
+  box-sizing: border-box;
+  width: min(620px, 96vw);
+  height: min(740px, 92dvh);
+  background: #fff2d7;
+  color: #22263c;
+  border: 8px solid #885338;
+  padding: 15px;
+  font: 15px/1.45 system-ui;
+}
+#bench-report[open] {
+  display: flex;
+  flex-direction: column;
+}
+#bench-report::backdrop {
+  background: #161429a6;
+}
+#bench-report :is(header, footer, .tabs) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#bench-report :is(header, footer) {
+  justify-content: space-between;
+}
+#bench-report header strong {
+  font: bold 17px monospace;
+  letter-spacing: 2px;
+}
+#bench-report button {
+  background: #302b46;
+  color: white;
+  padding: 9px;
+  border: 0;
+  cursor: pointer;
+  font: bold 14px monospace;
+}
+#bench-report button.primary {
+  background: #11675e;
+}
+#bench-report h2,
+#bench-report p,
+#bench-report .tabs {
+  margin: 6px 0;
+}
+#bench-report ol {
+  padding: 0 6px;
+  overflow: auto;
+  flex: 1;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+#bench-report li {
+  border-top: 1px solid #bdad94;
+  padding: 12px 0;
+}
+#bench-report li strong {
+  display: block;
+  margin: 5px 0;
+}
+#bench-report small {
+  color: #126657;
+  font-weight: 700;
+}
+#bench-report .miss small,
+#bench-report .miss div:last-child {
+  color: #9a301d;
+  font-weight: 700;
+}
+#app.inspect-pc :is(section, aside, footer) {
+  display: none;
+}
+#app.inspect-pc nav {
+  width: min(285px, calc(100% - 52px));
+  max-height: 90vh;
+  overflow: auto;
+}
+#app .part-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  background: #ffd16a;
+  color: #191a31;
+  box-shadow: 0 2px 0 #18172f;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 17px;
+}
+#app .part-pin.checked {
+  background: #69f5ce;
+}
+#app .part-pin:hover,
+#app .part-pin:focus-visible {
+  background: white;
+  outline: 3px solid #58c4b1;
+}
+.inspection-row {
+  padding: 5px 0;
+  white-space: pre;
+  border-top: 1px solid #524a62;
+}
+.inspection-row.checked {
+  color: #74ead0;
+}
+@media (max-width: 799px) {
+  #app.inspect-pc nav {
+    max-height: 41vh;
+    left: 8px;
+    bottom: 6px;
+    width: calc(100% - 44px);
+  }
+  .inspection-row {
+    display: inline-block;
+    width: 50%;
+  }
+  #app.inspect-pc p {
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  #app .part-pin {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+}
+#bench-report .pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-block: 1px solid #bdad94;
+  padding: 6px 0;
+  margin: 10px 0 4px;
+  font: bold 16px monospace;
+}
+#bench-report button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+#bench-report .tabs {
+  gap: 4px;
+  max-height: 24dvh;
+  overflow: auto;
+}
+#bench-report .tabs button {
+  font-size: 13px;
+  padding: 7px 9px;
+  background: #e9dbbf;
+  color: #302b46;
+  border-bottom: 3px solid #b19d7a;
+}
+#bench-report .tabs button.primary {
+  background: #11675e;
+  color: white;
+  border-color: #093e36;
+}
+#bench-report button:enabled:hover {
+  background: #ffcc64;
+  color: #211c33;
+}
+#bench-report ol {
+  min-height: 70px;
+  margin: 4px 0 12px;
+}
+#bench-report footer {
+  border-top: 2px solid #bdad94;
+  padding-top: 9px;
+}
+@media (max-width: 480px), (max-height: 540px) {
+  #bench-report {
+    padding: 8px;
+    font-size: 13px;
+    border-width: 5px;
+  }
+  #bench-report button,
+  #bench-report .tabs button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #bench-report .pager {
+    font-size: 13px;
+  }
+}
+#app #radio {
+  font: bold 14px monospace;
+  background: #ffe4a0;
+  color: #302545;
+  border: 2px solid #fff2cc;
+  box-shadow: inset 0 -3px #edb365;
+  padding: 5px 7px;
+  cursor: pointer;
+}
+#app #radio:focus-visible {
+  outline: 3px solid #76edca;
+}
+@media (max-width: 580px) {
+  #app aside {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100% - 20px);
+    top: 62px;
+  }
+  #app #radio,
+  #app aside button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}

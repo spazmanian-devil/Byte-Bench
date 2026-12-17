@@ -350,7 +350,63 @@
         @media (prefers-reduced-motion: reduce) {
             .overlay.congrats-gold .trophy-badge { animation: none; }
         }
+/* Silver trophy achievement */
+.overlay.congrats-gold.achievement-silver {
+    --gold: #bad4e3;
+    --gold-bright: #f0f7ff;
+    --gold-glow: rgba(186, 212, 227, 0.45);
+    background: radial-gradient(circle at top,
+        rgba(186, 212, 227, 0.22),
+        rgba(7, 13, 17, 0.96) 72%);
+}
 
+/* Bronze trophy achievement */
+.overlay.congrats-gold.achievement-bronze {
+    --gold: #d18456;
+    --gold-bright: #ffc696;
+    --gold-glow: rgba(209, 132, 86, 0.45);
+    background: radial-gradient(circle at top,
+        rgba(209, 132, 86, 0.22),
+        rgba(7, 13, 17, 0.96) 72%);
+}
+
+/* Completion ribbon achievement */
+.overlay.congrats-gold.achievement-ribbon {
+    --gold: #7edcf2;
+    --gold-bright: #b5efff;
+    --gold-glow: rgba(126, 220, 242, 0.30);
+    background: radial-gradient(circle at top,
+        rgba(126, 220, 242, 0.15),
+        rgba(7, 13, 17, 0.96) 72%);
+}
+
+/* Match the badge and description to the achievement */
+.overlay.congrats-gold.achievement-silver .trophy-badge,
+.overlay.congrats-gold.achievement-bronze .trophy-badge,
+.overlay.congrats-gold.achievement-ribbon .trophy-badge {
+    background: var(--gold-glow);
+}
+
+.overlay.congrats-gold.achievement-silver p,
+.overlay.congrats-gold.achievement-bronze p,
+.overlay.congrats-gold.achievement-ribbon p {
+    color: var(--gold-bright);
+}
+
+/* Disable the victory bounce for the ribbon */
+.overlay.achievement-ribbon .trophy-badge {
+    animation: none;
+}
+
+      /* Change the trophy icon to silver */
+.overlay.achievement-silver .trophy-badge {
+    filter: grayscale(100%);
+}
+
+/* Change the trophy icon to bronze */
+.overlay.achievement-bronze .trophy-badge {
+    filter: sepia(100%) saturate(180%) brightness(80%);
+}  
         /* Short briefing card before each Level 1 step (1-3) */
         .round-briefing-box {
             width: 100%;
@@ -1232,20 +1288,38 @@ function publishReport(level) {
         const quizChoices = document.getElementById('quizChoices');
         const guideModal = document.getElementById('guideModal');
 
-        function clearCongratsStyle() {
-            mainOverlay.classList.remove('congrats-gold');
-        }
+       // Reset all achievement styles and restore the trophy icon
+function clearCongratsStyle() {
+    mainOverlay.classList.remove(
+        'congrats-gold',
+        'achievement-silver',
+        'achievement-bronze',
+        'achievement-ribbon'
+    );
+
+    // Restore the default trophy icon
+    mainOverlay.querySelector('.trophy-badge').textContent = '🏆';
+}
 
         // Gold/yellow congratulations pop-up with trophy & victory arcade fanfare
         function showGoldCongrats(titleText, descText, buttonText, showGuide = false) {
             clearRoundBriefing();
+            
+            // Reset any previous achievement styling
+            clearCongratsStyle();
+            
             mainOverlay.classList.remove('overheat', 'welcome-screen');
             mainOverlay.classList.add('active', 'congrats-gold');
             overlayTitle.textContent = titleText;
             overlayDesc.textContent = descText;
             overlayBtn.textContent = buttonText;
             introGuideBtn.style.display = showGuide ? 'block' : 'none';
-            playSound('victory');
+            // Play the appropriate sound based on assessment results
+            if (campaignStage === 'level1Retry') {
+                playSound('click');
+            } else {
+                playSound('victory');
+            }
         }
 
         function clearRoundBriefing() {
@@ -2226,9 +2300,18 @@ function showVictoryModal() {
     : "RETRY FINAL EXAM",
         true
     );
-    // Remove the gold trophy styling if the player did not pass
-if (!results.passed) {
-    clearCongratsStyle();
+    // Apply the achievement style based on exam performance
+if (results.award === 'Silver Trophy') {
+    mainOverlay.classList.add('achievement-silver');
+
+} else if (results.award === 'Bronze Trophy') {
+    mainOverlay.classList.add('achievement-bronze');
+
+} else if (results.award === 'Completion Ribbon') {
+    mainOverlay.classList.add('achievement-ribbon');
+
+    // Replace the trophy icon with a ribbon
+    mainOverlay.querySelector('.trophy-badge').textContent = '🎗️';
 }
  // Publish the report regardless of passing status
 publishReport(1);

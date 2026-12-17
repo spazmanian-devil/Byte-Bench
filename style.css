@@ -324,6 +324,88 @@
   letter-spacing: 3px;
   width: min(270px, 100%);
 }
+/* Legion of Defense developer signature */
+
+#intro .creator-credit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 35px;
+  animation: lod-reveal 1.5s ease-out;
+}
+
+/* Pixelated shield logo */
+
+/* Legion of Defense official logo */
+
+#intro .lod-logo {
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Developer text layout */
+
+#intro .lod-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+/* Developed by label */
+
+#intro .lod-label {
+  color: #73eed1;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* Team name */
+
+#intro .lod-name {
+  color: #fff4d6;
+  font-size: clamp(13px, 1.3vw, 19px);
+  letter-spacing: 1px;
+}
+
+/* Team motto */
+
+#intro .lod-motto {
+  color: #ffca64;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+/* Developer signature animation */
+
+@keyframes lod-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile screen alignment */
+
+@media (max-width: 790px) {
+  #intro .creator-credit {
+    justify-content: center;
+  }
+}
+
+/* Accessibility: reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  #intro .creator-credit {
+    animation: none;
+  }
+}
 #intro button:hover,
 #intro button:focus-visible {
   transform: translateY(-4px);

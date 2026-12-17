@@ -1343,13 +1343,7 @@
                         <div class="part-icon">${SVG_ICONS[partData.category] || SVG_ICONS.board}</div>
                         <div class="part-name">${partData.name}</div>
                     `;
-                    if(window!==window.parent){
-                      const hint=document.createElement('button');
-                      hint.type='button';hint.className='part-hint';hint.textContent='ⓘ';
-                      hint.setAttribute('aria-label','About '+partData.name);
-                      hint.addEventListener('click',e=>{e.stopPropagation();parent.postMessage({type:'pet-note',text:partData.desc},'*')});
-                      card.append(hint);
-                    }
+                    
                     card.addEventListener('dragstart', (e) => {
                         if (gameState.round === 3) { e.preventDefault(); return; }
                         e.dataTransfer.setData('text/plain', partId);

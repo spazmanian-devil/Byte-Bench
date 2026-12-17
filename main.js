@@ -1859,23 +1859,61 @@ const monitorAward = document.createElement("button");
 monitorAward.textContent = "Certificate";
 monitorAward.onclick = viewCertificate;
 monitorAward.hidden = true;
+// Display the achievement earned by the player
 function showPrize(level) {
-  const prize = document.createElement("div");
-  prize.className = "prize";
-  const cup = cupImage(level - 1);
-  cup.setAttribute("aria-label", "Level " + level + " trophy");
-  const label = document.createElement("strong");
-  label.textContent = awards[level - 1];
-  const desc = document.createElement("div");
-  desc.append(
-    label,
-    document.createElement("br"),
-    "Level " + level + " trophy earned",
-  );
-  prize.append(cup, desc);
-  if (level === 3 && completedOn)
-    button(prize, "Get certificate", viewCertificate, true);
-  sheet.querySelector("header").after(prize);
+
+    // Retrieve the player's assessment results
+    const report = reports.get(level);
+    const passed = report?.passed !== false;
+    const achievement = report?.award || "Trophy";
+
+    const prize = document.createElement("div");
+    prize.className = "prize";
+
+    // Display a trophy or participation ribbon
+    const cup = passed
+        ? cupImage(level - 1)
+        : document.createElement("span");
+
+    if (!passed) {
+        cup.textContent = "🎗️";
+        cup.style.fontSize = "36px";
+    }
+
+    cup.setAttribute("aria-label", achievement);
+
+    // Display the achievement title
+    const label = document.createElement("strong");
+    label.textContent = passed
+        ? awards[level - 1]
+        : "Keep Building Your Skills";
+
+    // Display assessment results
+    const desc = document.createElement("div");
+
+    desc.append(
+        label,
+        document.createElement("br"),
+        achievement + " earned"
+    );
+
+    // Display the assessment percentage when available
+    if (typeof report?.percentage === "number") {
+        desc.append(
+            document.createElement("br"),
+            "Assessment: " +
+            report.percentage.toFixed(1) + "% — " +
+            (passed ? "PASSED" : "REVIEW & RETRY")
+        );
+    }
+
+    prize.append(cup, desc);
+
+    // Preserve the existing certificate functionality
+    if (level === 3 && completedOn)
+        button(prize, "Get certificate", viewCertificate, true);
+
+    sheet.querySelector("header").after(prize);
 }
 
 const sheet = document.createElement("dialog");
@@ -3066,9 +3104,20 @@ window.addEventListener("message", (e) => {
     [1, 2, 3].includes(e.data.level) &&
     Array.isArray(e.data.rows)
   ) {
-    reports.set(e.data.level, e.data);
-    cups[e.data.level - 1].visible = true;
-    if (reports.size === awards.length && !completedOn) {
+// Save the assessment report
+reports.set(e.data.level, e.data);
+
+// Award a trophy only if the player passed
+const passed = e.data.passed !== false;
+cups[e.data.level - 1].visible = passed;
+    // Verify that all levels have been passed
+if (
+    reports.size === awards.length &&
+    Array.from(reports.values()).every(
+        report => report.passed !== false
+    ) &&
+    !completedOn
+) {
       completedOn = new Date().toLocaleDateString("en-US", {
         year: "numeric",
         month: "long",
@@ -3077,11 +3126,6 @@ window.addEventListener("message", (e) => {
       monitorAward.hidden = false;
     }
     clipboard.visible = true;
-    leaveMonitor();
-    focus = null;
-    angle = pi / 4;
-    show();
-    review(e.data.level);
     return;
   }
   if (e.data?.type === "bench-replay") {

@@ -2289,7 +2289,7 @@ function titleScreen() {
     wordmark() +
     '</h1><p>Build a PC. Solve the fault.<br>Secure your system.</p><button id="play">▶ &nbsp; PLAY</button>' +
     '<div class="creator-credit">' +
-    '<div class="lod-shield" aria-hidden="true">L</div>' +
+    '<img class="lod-logo" src="' + import.meta.env.BASE_URL + 'lod_outline_original.png" alt="Legion of Defense logo">' +
     '<div class="lod-text">' +
         '<span class="lod-label">DEVELOPED BY</span>' +
         '<span class="lod-name">LEGION OF DEFENSE</span>' +

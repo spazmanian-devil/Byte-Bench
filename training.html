@@ -1955,7 +1955,32 @@
                 triggerFinalTestStep();
             }
         }
+// Display feedback when the player answers correctly
+function showCorrectAnswerReview(quiz, points, continueAssessment) {
 
+    // Display the correct answer and earned points
+    quizQuestion.textContent =
+        '✓ CORRECT! +' + points + ' PTS. Correct answer: ' +
+        quiz.choices[quiz.correct];
+
+    quizQuestion.style.color = 'var(--success)';
+
+    // Remove the previous answer choices
+    quizChoices.innerHTML = '';
+
+    // Create a button to continue the assessment
+    const continueButton = document.createElement('button');
+    continueButton.className = 'btn';
+    continueButton.textContent = 'CONTINUE ASSESSMENT';
+
+    // Reset the text color and advance when clicked
+    continueButton.addEventListener('click', () => {
+        quizQuestion.style.color = '';
+        continueAssessment();
+    });
+
+    quizChoices.appendChild(continueButton);
+}
         function showIncorrectAnswerReview(quiz, topicId, continueAssessment) {
             playSound('click');
             quizQuestion.textContent =
@@ -2001,7 +2026,7 @@
                         playSound('success');
                         gameState.score += 200;
                         scoreVal.textContent = gameState.score;
-                        finishMiniQuiz();
+                        showCorrectAnswerReview(quiz, 200, finishMiniQuiz);
                     } else {
                         const correctName = quiz.choices[quiz.correct];
                         const topic = HARDWARE_DB.find(part =>
@@ -2054,7 +2079,7 @@
                         playSound('success');
                         gameState.score += 150;
                         scoreVal.textContent = gameState.score;
-                        advanceExam();
+                        showCorrectAnswerReview(quiz, 150, advanceExam);
                     } else {
                         showIncorrectAnswerReview(quiz, quiz.topicId, advanceExam);
                     }

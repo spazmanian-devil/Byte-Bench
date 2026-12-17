@@ -1,7 +1,7 @@
 # Byte-Bench
 An interactive, retro, 8-bit, isometric PC-building and cybersecurity training simulator
 
-[Play Byte Bench in your browser]()
+[Play Byte Bench in your browser](https://spazmanian-devil.github.io/Byte-Bench/)
 
 Byte Bench is a cybersecurity capstone project that teaches PC assembly and troubleshooting in a retro 3D workshop. Build a desktop from individual components, connect its peripherals, then use the computer you built to start the training game.
 

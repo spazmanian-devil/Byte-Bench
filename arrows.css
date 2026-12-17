@@ -1,0 +1,61 @@
+/* A short, non-interactive pointer inside the control keeps its label readable. */
+.coach-arrow::before {
+  content: "";
+  pointer-events: none;
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 8px 2px 0;
+  width: 18px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(
+    0 34%,
+    50% 34%,
+    50% 0,
+    66% 0,
+    66% 17%,
+    83% 17%,
+    83% 34%,
+    100% 34%,
+    100% 66%,
+    83% 66%,
+    83% 83%,
+    66% 83%,
+    66% 100%,
+    50% 100%,
+    50% 66%,
+    0 66%
+  );
+  animation: coach-nudge 850ms ease-in-out 7;
+}
+@keyframes coach-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-arrow::before {
+    animation: coach-still 6s linear;
+  }
+}
+@keyframes coach-still {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+/* Indicate the board as a whole without revealing the correct answer. */
+#motherboard.coach-arrow::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  background: #ffcf5e;
+  width: 12px;
+  height: 10px;
+  z-index: 1;
+}

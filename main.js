@@ -1,4 +1,5 @@
 import {
+  coachNames,
   drawPet,
   makePrint,
   makeCertificate,
@@ -6,6 +7,7 @@ import {
   awards,
 } from "./pixel-art.js";
 import "./style.css";
+import arrowStyles from "./arrows.css?raw";
 import * as T from "three";
 
 import trainingHTML from "./training.html?raw";
@@ -28,9 +30,12 @@ body{margin:0;overflow:hidden}
 #app i{display:block;height:5px;background:#514763;margin-top:7px}
 #app b{display:block;height:100%;background:#6ce6c5}
 @media(max-width:820px){#app footer{display:none}#app aside{top:90px;right:8px}#app nav{bottom:6px}#app section{top:6px}}
-</style><section>▦ BYTE BENCH <span></span><i><b></b></i></section><aside></aside><nav></nav><footer>WASD / drag to pan · Q/E Rotate · Scroll Zoom · Esc Overview</footer>`;
+${arrowStyles}
+</style><header id="workshop-bar"><section>▦ BYTE BENCH <span></span><i><b></b></i></section><aside></aside></header><div id="playfield"><nav></nav><footer>WASD / drag to pan · Q/E Rotate · Scroll Zoom · Esc Overview</footer></div>`;
 const ui = (s) => root.querySelector(s),
-  panel = ui("nav");
+  panel = ui("nav"),
+  bar = ui("#workshop-bar"),
+  field = ui("#playfield");
 const scene = new T.Scene(),
   cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 140),
   canvas = document.createElement("canvas"),
@@ -38,7 +43,7 @@ const scene = new T.Scene(),
     ? new T.WebGLRenderer({ canvas, antialias: false })
     : fallback(canvas);
 scene.background = new T.Color(0x242139);
-root.append(r.domElement);
+field.append(r.domElement);
 r.shadowMap.enabled = true;
 r.shadowMap.type = T.PCFShadowMap;
 scene.add(new T.HemisphereLight(0xfff5ea, 0xd4a6cc, 1.85));
@@ -600,14 +605,22 @@ function wallPrint(wall, u, y, size, title, kind) {
   setImage(canvas);
   frame.userData.openPrint = () => {
     keys.clear();
-    gallery.querySelector("h2").textContent = title;
+    gallery.querySelector("h2").textContent =
+      kind === "portrait" ? coachNames[pet] : title;
     gallery.querySelector("div").replaceChildren(texture.image);
     gallery.showModal();
   };
   return setImage;
 }
 wallPrint(left, -5.73, 9.27, 0.93, "Game On", "pad");
-const changePortrait = wallPrint(left, -2.42, 9.27, 0.93, "Rufus", "rufus");
+const changePortrait = wallPrint(
+  left,
+  -2.42,
+  9.27,
+  0.93,
+  coachNames[0],
+  "portrait",
+);
 wallPrint(left, 0.89, 9.27, 0.93, "Dragon Page Inposition", "dragon");
 wallPrint(left, 4.2, 9.27, 0.93, "Tony Squawk • Pro Skater", "hawk");
 wallPrint(back, -8.17, 8.98, 0.95, "Pulp Friction", "pulp");
@@ -1211,10 +1224,7 @@ function tuneTV() {
   if (focus === tv) {
     channel = (channel + 1) % 3;
     filmTick = -1;
-    say(
-      ["Sky Paws", "Moon patrol", "Reef cam"][channel] +
-        " • Click to switch. Room takes us back.",
-    );
+    say(["Sky Paws", "Moon patrol", "Reef cam"][channel], true);
     return;
   }
   clear();
@@ -1926,12 +1936,17 @@ function review(
     true,
   );
   if (!sheet.open) sheet.showModal();
+  if (level === 3 && completedOn)
+    introduce("certificate", sheet.querySelector(".prize button"));
+  else if (pages.length > 1)
+    introduce("pages", sheet.querySelector(".pager button:not(:disabled)"));
   list.scrollTop = 0;
 }
 sheet.addEventListener("close", () => {
   if (inTraining) return;
   angle = pi / 4;
   overview();
+  introduce("reports", panel.querySelector(".clipboard"));
 });
 
 const checks = group(monitor);
@@ -2040,7 +2055,7 @@ halo.style.cssText = "pointer-events:none;z-index:-1";
 tag.style.cssText =
   "pointer-events:none;position:absolute;transform:translate(-50%,-100%);padding:4px 9px;color:white;background:#211c33;border:2px solid white;white-space:nowrap;z-index:-1";
 tag.hidden = true;
-root.append(halo, tag);
+field.append(halo, tag);
 function highlight(obj) {
   paint.clearRect(0, 0, halo.width, halo.height);
   const shape = new Path2D(),
@@ -2061,8 +2076,8 @@ function highlight(obj) {
       idx = geo.index;
     const pts = Array.from({ length: attr.count }, (_, i) => {
       v.fromBufferAttribute(attr, i).applyMatrix4(matrix);
-      const x = ((v.x + 1) * innerWidth) / 2,
-        y = ((1 - v.y) * innerHeight) / 2;
+      const x = ((v.x + 1) * viewW) / 2,
+        y = ((1 - v.y) * viewH) / 2;
       left = Math.min(left, x);
       right = Math.max(right, x);
       top = Math.min(top, y);
@@ -2090,7 +2105,7 @@ function highlight(obj) {
   tag.hidden = false;
   tag.textContent = selected.name;
   tag.style.left = (left + right) / 2 + "px";
-  tag.style.top = top - 10 + "px";
+  tag.style.top = Math.max(42, top - 10) + "px";
 }
 function button(where, label, fn, primary = false) {
   const el = document.createElement("button");
@@ -2112,40 +2127,27 @@ function clear() {
 // Pixel portraits are shared between the menu and both coaching views.
 const pets = [
   {
-    name: "Rufus",
+    name: coachNames[0],
     species: "Tabby",
     bio: "I’ll supervise. You do the clicking.",
     bg: "#ffba83",
-    lines: [
-      "Paws off the pins.",
-      "Fine, I’m awake.",
-      "My expert opinion?",
-      "One step until nap time.",
-    ],
+    welcome:
+      "Rufus here. I’ve cleared the mat for you. Click the CPU or use Find CPU below.",
   },
   {
-    name: "Rufus",
+    name: coachNames[1],
     species: "Frenchie",
     bio: "We get to build a PC?! Let’s go!",
     bg: "#ffdf88",
-    lines: [
-      "You’ve got this!",
-      "Oh! I know this one!",
-      "Teamwork!",
-      "Nice progress!",
-    ],
+    welcome: "Enzo here! Let’s find the CPU. Click it or use Find CPU below.",
   },
   {
-    name: "Rufus",
+    name: coachNames[2],
     species: "Chameleon",
     bio: "Um… I’m great at blending in.",
     bg: "#87e4c3",
-    lines: [
-      "Psst…",
-      "One eye on the task.",
-      "Tiny tip…",
-      "No rush. I’ll branch out.",
-    ],
+    welcome:
+      "I’m Pascal. The CPU blends in a bit. Click it or use Find CPU below.",
   },
 ];
 function portrait(id) {
@@ -2245,18 +2247,49 @@ coach.innerHTML =
   '<button aria-label="Toggle coaching tip" aria-expanded="true"></button><div class="speech" role="status"></div>';
 const avatar = coach.firstChild,
   speech = coach.lastChild;
-function say(text) {
-  speech.textContent = text;
-  speech.hidden = false;
-  avatar.setAttribute("aria-expanded", "true");
+// A tip is spoken once per playthrough. The portrait always recalls the current
+// objective, even after its bubble has been dismissed or a task is revisited.
+const heard = new Set();
+const introductions = new Set();
+let objective = "";
+let noteOpen = false;
+function showBubble(text, visible) {
+  if (speech.textContent !== text) {
+    speech.textContent = text;
+    speech.scrollTop = 0;
+  }
+  speech.hidden = !visible;
+  avatar.setAttribute("aria-expanded", String(visible));
+}
+function say(text, requested = false) {
+  if (!text) return;
+  if (requested) {
+    noteOpen = true;
+    showBubble(text, true);
+    return;
+  }
+  if (text === objective && !noteOpen) return;
+  noteOpen = false;
+  objective = text;
+  showBubble(text, !heard.has(text));
+  heard.add(text);
+}
+function introduce(feature, target) {
+  if (!target || introductions.has(feature)) return;
+  introductions.add(feature);
+  target.classList.add("coach-arrow");
+  const done = () => target.classList.remove("coach-arrow");
+  target.addEventListener("click", done, { once: true });
+  target.addEventListener("animationend", done, { once: true });
 }
 avatar.onclick = () => {
-  speech.hidden = !speech.hidden;
-  avatar.setAttribute("aria-expanded", String(!speech.hidden));
+  const showTip = noteOpen || speech.hidden;
+  noteOpen = false;
+  showBubble(objective, showTip);
 };
 function begin(id) {
   pet = id;
-  changePortrait(makePrint("rufus", id));
+  changePortrait(makePrint("portrait", id));
   bed.visible = id === 0;
   slippers.visible = id !== 1;
   ship.visible = pupBed.visible = id === 1;
@@ -2264,12 +2297,13 @@ function begin(id) {
   avatar.innerHTML = portrait(id);
   avatar.title = pets[id].name + " • Show or hide tip";
   avatar.setAttribute("aria-label", avatar.title);
-  root.append(coach);
+  bar.prepend(coach);
   started = true;
   root.inert = false;
   root.classList.remove("opening");
   start.remove();
   overview();
+  resize();
   if (!audio) toggleMusic();
 }
 ship.visible = pupBed.visible = terrarium.visible = false;
@@ -2293,67 +2327,225 @@ const refIds = new Map([
   [paste, "paste"],
   [psu, "psu"],
 ]);
+// Each pair covers finding a component and then working with that component.
+// Keys use the object for parts and the printed label for cables.
+const partTips = new Map([
+  [
+    cpu,
+    [
+      null,
+      "Line up the gold triangle with the socket marker. Choose Install to seat the chip.",
+    ],
+  ],
+  [
+    ram,
+    [
+      "Find the pair of RAM sticks. The ⓘ beside a part’s name opens my notes.",
+      "Match the notches, then install the sticks in A2 and B2.",
+    ],
+  ],
+  [
+    ssd,
+    [
+      "Look for the thin M.2 SSD on the mat.",
+      "Slide the SSD in at an angle, then lower it and secure the free end.",
+    ],
+  ],
+  [
+    paste,
+    [
+      "Find the thermal paste before we mount the pump.",
+      "Apply a small dot to the top of the CPU. Keep the socket clean.",
+    ],
+  ],
+  [
+    cooler,
+    [
+      "Pick up the liquid cooler with three fans.",
+      "Peel off the protective film. Mount the pump while the board is still on the bench.",
+    ],
+  ],
+  [
+    board,
+    [
+      "Select the motherboard to move the assembly into the case.",
+      "Support the radiator as you line up the standoffs. The radiator goes under the roof.",
+    ],
+  ],
+  [
+    psu,
+    [
+      "The power supply goes in the lower bay. Find the PSU.",
+      "Face the fan toward the vent. Leave the wall cord unplugged.",
+    ],
+  ],
+  [
+    hdd,
+    [
+      "Let’s add the second drive. Find the 3.5-inch HDD.",
+      "Secure the drive in its cage. We’ll connect its data and power cables later.",
+    ],
+  ],
+  [
+    fans,
+    [
+      "Find the intake fans for the front of the case.",
+      "Check the arrows on the frames. Air should move into the case.",
+    ],
+  ],
+  [
+    gpu,
+    [
+      "Look for the graphics card with three fans.",
+      "Line up the GPU with the long PCIe slot and secure its bracket.",
+    ],
+  ],
+  [
+    "24-pin ATX",
+    [
+      "Time for cables. Pick the gold 24-pin ATX bundle.",
+      "Use Connect to run motherboard power to the long socket beside the RAM.",
+    ],
+  ],
+  [
+    "8-pin EPS",
+    [
+      "Find the red EPS lead for CPU power.",
+      "Check the EPS label before connecting it near the CPU socket.",
+    ],
+  ],
+  [
+    "PCIe power",
+    [
+      "Find the mint PCIe cable to power the GPU.",
+      "This lead goes to the graphics card. The CPU cable stays where it is.",
+    ],
+  ],
+  [
+    "SATA data",
+    [
+      "The HDD needs a data path. Pick the pink SATA cable.",
+      "Link the small port on the HDD to a motherboard SATA port.",
+    ],
+  ],
+  [
+    "SATA power",
+    [
+      "Find the wider SATA plug from the power supply.",
+      "Power goes to the wide port next to the HDD data cable.",
+    ],
+  ],
+  [
+    "Cooling headers",
+    [
+      "Pick the blue leads for the pump and fans.",
+      "Check AIO_PUMP, CPU_FAN and SYS_FAN before connecting the cooling leads.",
+    ],
+  ],
+  [
+    "Front panel",
+    [
+      "One bundle left. Select the front panel leads.",
+      "Use the F_PANEL diagram to match the switch pins and LED polarity.",
+    ],
+  ],
+  [
+    monitor,
+    [
+      null,
+      "Route HDMI to the graphics card so the monitor gets a video signal.",
+    ],
+  ],
+  [
+    keyboard,
+    [
+      "Find the keyboard so we can type during setup.",
+      "Use a rear USB port for the keyboard.",
+    ],
+  ],
+  [
+    mouseUnit,
+    [
+      "Select the mouse next.",
+      "Give the mouse its own USB port beside the keyboard connection.",
+    ],
+  ],
+  [
+    headset,
+    [
+      "Pick the headset for sound and voice.",
+      "Connect the headset to the remaining USB port.",
+    ],
+  ],
+  [
+    powerSwitch,
+    [
+      "Find the red power button on top of the tower.",
+      "Choose Power on to start training on the monitor.",
+    ],
+  ],
+]);
 function workshopTip(s) {
-  const buddy = pets[pet];
-  if (focus === tv)
-    return say("Click the TV again to switch channels. Room takes us back.");
-  if (plume.visible)
+  const primary = panel.querySelector("button.primary");
+  if (focus === tv && !selected && !plume.visible)
+    return say(
+      "Click the TV to change channels. Use Room to return to the bench.",
+    );
+  if (plume.visible) {
+    introduce("overheat", primary);
     return say(
       ["That’s too hot for a nap!", "Whoa, smoke!", "Uh… that’s not fog."][
         pet
-      ] + " Click the monitor to investigate.",
+      ] + " Open the monitor to check the cooling system.",
     );
+  }
   if (s.easterEgg) return say(s.info);
   if (completedOn)
     return say(
-      "You completed Byte Bench! Click a trophy for your report or Certificate to save a copy.",
+      "You completed Byte Bench! Click a trophy for a report or Certificate to save a copy.",
     );
-  if (n === last)
+  if (n === last) {
     return say(
-      "Click the monitor to " +
-        (hasSession ? "resume" : "start") +
-        " your training.",
+      reports.size
+        ? "Your Level " +
+            reports.size +
+            " report is on the clipboard. Resume training on the monitor."
+        : hasSession
+          ? "Click the monitor to pick up where you left off."
+          : "Open the monitor to start your first mission.",
     );
+  }
   if (selected && s !== steps[n])
     return say(
-      "That’s " + s.name + ". Click Next to find " + steps[n].name + ".",
+      "You found " + s.name + ". Use Next to locate " + steps[n].name + ".",
     );
-  if (!n && !selected)
+  if (!n && !selected) {
+    introduce("find", primary);
+    return say(pets[pet].welcome);
+  }
+  if (selected && !s.connect && !s.power) introduce("install", primary);
+  if (!selected && s.obj === ram)
+    introduce("info", panel.querySelector(".learn"));
+  if (selected && s.connect) introduce("connect", primary);
+  if (!selected && s.power) introduce("boot", primary);
+  const tips = partTips.get(s.obj) || partTips.get(s.name);
+  if (!selected && s.obj === monitor)
     return say(
-      buddy.bio + " Click the CPU or Find. Tap ⓘ to learn about a part.",
+      [
+        "I saved you a seat. Select the monitor at the test desk.",
+        "We built it! Let’s fetch a picture. Pick the monitor.",
+        "The tower moved. I swear it wasn’t camouflage. Select the monitor.",
+      ][pet],
     );
-  const tips = new Map([
-    [cpu, "Line up the gold corner. No force needed."],
-    [ram, "Match the notches in slots A2 and B2."],
-    [ssd, "Slide the SSD into M.2 at an angle."],
-    [paste, "A little paste goes on top of the CPU."],
-    [cooler, "Remove the film before mounting the pump."],
-    [board, "Support the radiator as you fit the board."],
-    [gpu, "Seat the GPU in the long PCIe slot."],
-    [hdd, "Slide the HDD into the lower cage."],
-    [fans, "Check the airflow arrows for intake."],
-    [psu, "Keep mains power disconnected."],
-    [powerSwitch, "Ready for our first boot?"],
-  ]);
-  const action = selected
-    ? "Click " +
-      panel.querySelector("button.primary")?.textContent +
-      " to continue."
-    : "Click " + s.name + " or use Find.";
   say(
-    buddy.lines[n % 4] +
-      " " +
-      (selected
-        ? (tips.get(s.obj) || s.info.split(". ")[0].replace(/\.$/, "") + ".") +
-          " "
-        : "") +
-      action,
+    tips?.[selected ? 1 : 0] ||
+      (selected ? s.info : "Find " + s.name + " on the bench."),
   );
 }
 const pad = document.createElement("div");
 pad.id = "dpad";
 pad.hidden = true;
-root.append(pad);
+field.append(pad);
 const padToggle = button(ui("aside"), "✜ Pad", () => {
   pad.hidden = !pad.hidden;
   keys.clear();
@@ -2468,10 +2660,10 @@ function show() {
       install,
       true,
     );
-  if (started && !inTraining) workshopTip(s);
+
   if (!s.easterEgg && !plume.visible && n !== last) {
     const help = button(panel.querySelector("h2"), "ⓘ", () =>
-      say(references.get(refIds.get(s.obj)) || s.info),
+      say(references.get(refIds.get(s.obj)) || s.info, true),
     );
     help.className = "learn";
     help.setAttribute("aria-label", "About " + s.name);
@@ -2481,7 +2673,8 @@ function show() {
       clear();
       show();
     });
-  if (reports.size) button(panel, "Clipboard", () => review());
+  if (reports.size)
+    button(panel, "Clipboard", () => review()).className = "clipboard";
   if (completedOn) button(panel, "Certificate", viewCertificate);
   if (focus !== station)
     button(panel, "Test area", () => {
@@ -2501,6 +2694,7 @@ function show() {
       zoom = 1;
       show();
     });
+  if (started && !inTraining) workshopTip(s);
 }
 function install() {
   const s = steps[n];
@@ -2606,7 +2800,7 @@ const devices = [
   pin.textContent = String(i + 1);
   pin.setAttribute("aria-label", "Inspect " + name);
   pin.onclick = () => inspectPart(i);
-  root.append(pin);
+  field.append(pin);
   return { id, name, part, detail, pin };
 });
 function startInspection() {
@@ -2658,17 +2852,22 @@ function drawChecklist(active) {
     ? active.name + " • " + active.detail
     : "Find the four components inside the PC.";
   panel.append(message);
+  const remaining = devices
+    .filter((d) => !examined.has(d.id))
+    .map((d) => d.name);
   say(
     complete
       ? "All four found! Return to UEFI."
-      : "Click the CPU, RAM, SSD and HDD or their numbered markers.",
+      : examined.size
+        ? "Still to check in the case: " + remaining.join(", ") + "."
+        : "Click a numbered marker or its part to check what the firmware should detect.",
   );
-  button(
-    panel,
-    complete ? "Return to UEFI" : "Back to monitor",
-    endInspection,
-    complete,
-  );
+  if (complete)
+    introduce(
+      "return-uefi",
+      button(panel, "Return to UEFI", endInspection, true),
+    );
+  else button(panel, "Back to monitor", endInspection);
 }
 function inspectPart(i) {
   if (!inspecting) return;
@@ -2693,11 +2892,12 @@ function projectPins() {
   const pos = new T.Vector3();
   for (const { part, pin } of devices) {
     new T.Box3().setFromObject(part, true).getCenter(pos).project(cam);
-    pin.style.left = ((1 + pos.x) * innerWidth) / 2 + "px";
-    pin.style.top = ((1 - pos.y) * innerHeight) / 2 + "px";
+    pin.style.left = ((1 + pos.x) * viewW) / 2 + "px";
+    pin.style.top = ((1 - pos.y) * viewH) / 2 + "px";
     pin.hidden =
       Math.abs(viewAngle - angle) > 0.06 ||
       Math.abs(span - inspectionSpan) > 0.15;
+    if (!pin.hidden && !examined.size) introduce("inspect", pin);
   }
 }
 let inspectionSpan = 0;
@@ -2722,7 +2922,10 @@ function revealTraining() {
   consoleView.querySelector("header").prepend(coach);
   say(trainingCue);
   if (!hasSession) {
-    trainingFrame.srcdoc = trainingHTML;
+    trainingFrame.srcdoc = trainingHTML.replace(
+      "</head>",
+      "<style>" + arrowStyles + "</style></head>",
+    );
     hasSession = true;
   } else syncTraining();
   trainingFrame.focus();
@@ -2731,7 +2934,7 @@ function leaveMonitor() {
   if (!inTraining) return;
   inTraining = false;
   consoleView.hidden = true;
-  root.append(coach);
+  bar.prepend(coach);
   syncTraining();
   root.inert = false;
   root.classList.remove("monitor-view");
@@ -2743,7 +2946,29 @@ function leaveMonitor() {
 }
 consoleView.querySelector("button").onclick = leaveMonitor;
 consoleView.querySelector("header").append(monitorAward);
-let trainingCue = "Click Start training when you’re ready.";
+let trainingCue = "";
+const missionIntros = {
+  welcome: [
+    "I’ll guard the keyboard. Choose Start training or open the study guide.",
+    "Let’s play! Choose Start training or warm up with the guide.",
+    "I spotted two paths. Start training or peek at the guide first.",
+  ],
+  cooling: [
+    "That PC is warmer than my favorite nap spot. Start the cooling investigation.",
+    "Let’s sniff out the cooling problem. Start Mission 1.",
+    "That heat is a bit much, even for me. Start the cooling investigation.",
+  ],
+  cyber: [
+    "Curiosity helps here. Open a diagnostic tool and study its evidence.",
+    "Time to track down clues! Open a tool to see its findings.",
+    "A suspicious process can blend in, too. Open a tool and check the evidence.",
+  ],
+  boot: [
+    "First boot. I’ll keep my paws off the keyboard. Start Mission 1.",
+    "Our first boot! Start Mission 1 to set up the system.",
+    "Let’s start Mission 1. I’ll keep an eye on the boot settings.",
+  ],
+};
 window.addEventListener("message", (e) => {
   if (e.source !== trainingFrame.contentWindow || n !== last || !hasSession)
     return;
@@ -2751,9 +2976,12 @@ window.addEventListener("message", (e) => {
     ["pet-cue", "pet-note"].includes(e.data?.type) &&
     typeof e.data.text === "string"
   ) {
-    if (e.data.type === "pet-cue")
-      trainingCue = pets[pet].lines[e.data.text.length % 4] + " " + e.data.text;
-    if (inTraining) say(e.data.type === "pet-note" ? e.data.text : trainingCue);
+    if (e.data.type === "pet-note") {
+      if (inTraining) say(e.data.text, true);
+      return;
+    }
+    trainingCue = missionIntros[e.data.moment]?.[pet] || e.data.text;
+    if (inTraining) say(trainingCue);
     return;
   }
   if (
@@ -2780,6 +3008,7 @@ window.addEventListener("message", (e) => {
     return;
   }
   if (e.data?.type === "bench-replay") {
+    heard.clear();
     examined.clear();
     reports.clear();
     for (const cup of cups) cup.visible = false;
@@ -2841,7 +3070,7 @@ r.domElement.onpointermove = (e) => {
     y = drag.y - e.clientY;
   if (!drag.moved && Math.hypot(x, y) < 5) return;
   drag = { x: e.clientX, y: e.clientY, moved: true };
-  movePan(x, y * 1.43, span / innerHeight);
+  movePan(x, y * 1.43, span / viewH);
 };
 r.domElement.onpointercancel = () => (drag = null);
 function ancestorsVisible(o) {
@@ -2857,9 +3086,10 @@ r.domElement.onpointerup = (e) => {
   if (moved) return;
 
   if (!started || e.button || inTraining) return;
+  const bounds = canvas.getBoundingClientRect();
   mouse.set(
-    (e.clientX / innerWidth) * 2 - 1,
-    1 - (e.clientY / innerHeight) * 2,
+    ((e.clientX - bounds.left) / viewW) * 2 - 1,
+    1 - ((e.clientY - bounds.top) / viewH) * 2,
   );
   ray.setFromCamera(mouse, cam);
   if (inspecting) {
@@ -2898,8 +3128,9 @@ r.domElement.onpointerup = (e) => {
       if (o === pup || o === cami) {
         say(
           pet === 1
-            ? "Rufus here! Did somebody say walk?"
-            : "Rufus here. I was hoping you wouldn’t spot me.",
+            ? coachNames[1] + " here! Did somebody say walk?"
+            : coachNames[2] + " here. I was hoping you wouldn’t spot me.",
+          true,
         );
         return;
       }
@@ -2909,7 +3140,7 @@ r.domElement.onpointerup = (e) => {
           {
             obj: o,
             easterEgg: true,
-            name: kitty ? "Rufus" : "Python for Chumps",
+            name: kitty ? coachNames[0] : "Python for Chumps",
             info: kitty
               ? "Prrrr… Rufus is dreaming about chasing the mouse."
               : "Chapter 1 • Why does my snake care about indentation?",
@@ -2973,16 +3204,17 @@ window.addEventListener("keydown", (e) => {
 });
 window.onkeyup = (e) => keys.delete(e.key.toLowerCase());
 window.onblur = () => keys.clear();
+// All scene projections and pointer coordinates share the same playfield.
+let viewW, viewH;
 function resize() {
-  halo.width = innerWidth;
-  halo.height = innerHeight;
-  r.setSize(
-    Math.floor(innerWidth * 0.75),
-    Math.floor(innerHeight * 0.75),
-    false,
-  );
+  viewW = field.clientWidth || innerWidth;
+  viewH = field.clientHeight || innerHeight;
+  halo.width = viewW;
+  halo.height = viewH;
+  r.setSize(Math.floor(viewW * 0.75), Math.floor(viewH * 0.75), false);
 }
 window.onresize = resize;
+if (window.ResizeObserver) new window.ResizeObserver(resize).observe(field);
 resize();
 show();
 let prev = 0,
@@ -3034,9 +3266,9 @@ r.setAnimationLoop((ms) => {
         ? 0
         : 0.25 + 0.12 * Math.sin(4 * t));
   }
-  const ratio = innerWidth / innerHeight;
+  const ratio = viewW / viewH;
   target.set(0, 6.25, 2);
-  if (!started && innerWidth > 790)
+  if (!started && viewW > 790)
     target.add(
       new T.Vector3(-1, 0, 1).multiplyScalar(Math.min(9, ratio * 4.65)),
     );
@@ -3060,7 +3292,7 @@ r.setAnimationLoop((ms) => {
               : 3.4
     : 30.8;
   h = Math.max(h, (focus === station ? 10.4 : focus ? h : 30) / ratio) / zoom;
-  if (innerWidth < 821) {
+  if (viewW < 821) {
     target.y -= h * 0.14;
     h *= 1.25;
   }
@@ -3069,17 +3301,17 @@ r.setAnimationLoop((ms) => {
     h = Math.max(2.02, 3.53 / ratio);
   }
   if (inspecting) {
-    const narrow = innerWidth < 800;
+    const narrow = viewW < 800;
     const reserve = narrow
-      ? Math.min(innerHeight * 0.47, panel.offsetHeight + 18)
+      ? Math.min(viewH * 0.47, panel.offsetHeight + 18)
       : 0;
     h = inspectionSpan = Math.max(
-      (4.35 * innerHeight) / (innerHeight - reserve),
-      (3.65 * innerHeight) / Math.max(180, innerWidth - (narrow ? 0 : 330)),
+      (4.35 * viewH) / (viewH - reserve),
+      (3.65 * viewH) / Math.max(180, viewW - (narrow ? 0 : 330)),
     );
     target.copy(tower.position);
-    target.y += 1.75 - (h * reserve) / (2 * innerHeight);
-    target.z += narrow ? 0 : (165 * h) / innerHeight;
+    target.y += 1.75 - (h * reserve) / (2 * viewH);
+    target.z += narrow ? 0 : (165 * h) / viewH;
   }
   target.add(pan);
   center.lerp(target, ease);

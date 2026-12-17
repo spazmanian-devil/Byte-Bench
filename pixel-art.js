@@ -1,4 +1,5 @@
 // Hand-drawn pixel prints, shared by the room, gallery and completion card.
+export const coachNames = ["Rufus", "Enzo", "Pascal"];
 const letters = {
   A: "0e11111f111111",
   B: "1e11111e11111e",
@@ -92,7 +93,7 @@ export function makePrint(kind, pet = 0) {
     label(ctx, str, 36, y, c, s, sy);
   const bg = {
     pad: "#352261",
-    rufus: ["#614052", "#285965", "#443278"][pet],
+    portrait: ["#614052", "#285965", "#443278"][pet],
     dragon: "#172e48",
     hawk: "#e97446",
     pulp: "#24182d",
@@ -132,8 +133,8 @@ export function makePrint(kind, pet = 0) {
     star(r, 8, 30, ivory);
     star(r, 57, 33, aqua);
     star(r, 34, 73, sun);
-  } else if (kind === "rufus") {
-    title("RUFUS", 6, sun, 2);
+  } else if (kind === "portrait") {
+    title(coachNames[pet].toUpperCase(), 6, sun, 2);
     for (let y = -25; y <= 25; y++) {
       const w = Math.round(Math.sqrt(625 - y * y));
       r(["#ffad88", "#ffa786", "#86e6ce"][pet], 36 - w, 49 + y, w * 2, 1);
@@ -404,7 +405,7 @@ export function makeCertificate(name, date, id, species) {
   ctx.fillText("COMPLETED ON", 1140, 1043);
   ctx.font = "bold 39px monospace";
   ctx.fillStyle = night;
-  ctx.fillText("Rufus the " + species, 400, 1101, 670);
+  ctx.fillText(coachNames[id] + " the " + species, 400, 1101, 670);
   ctx.fillText(date, 1140, 1101, 440);
   return ctx.canvas;
 }

@@ -884,8 +884,9 @@ function collectibles(g, y) {
   }
 }
 // A pair of plush cat slippers.
+const slippers = group(scene);
 for (const side of [-1, 1]) {
-  const shoe = group(scene, 7.48 + side * 0.415, 0, -4.31 + side * 0.08);
+  const shoe = group(slippers, 7.48 + side * 0.415, 0, -4.31 + side * 0.08);
   shoe.rotation.y = side * 0.15 - 0.24;
   box(shoe, 0x945969, 0, 0.075, 0, 0.699, 0.15, 1.31, circle);
   box(shoe, 0xffbcaa, 0, 0.153, 0, 0.69, 0.102, 1.27, circle);
@@ -1014,6 +1015,158 @@ for (let i = 0; i < 28; i++) {
   const trim = box(bed, 0x9bf2d9, x, 0.2 + height, z, 0.57, 0.105, 0.24, puff);
   trim.rotation.y = roll.rotation.y;
 }
+// Companions share the same bed design. Keep their scene roots separate for inspection.
+const pupBed = bed.clone();
+pupBed.position.set(7.56, 0, -3.81);
+pupBed.scale.setScalar(0.92);
+pupBed.rotation.y = -0.24;
+scene.add(pupBed);
+const pup = group(pupBed, 0, 0.38, 0);
+const sand = 0xf2c078,
+  muzzle = 0xffe4b3,
+  pink = 0xf98296;
+box(pup, sand, -0.33, 0.64, -0.09, 1.56, 0.87, 0.89);
+box(pup, muzzle, 0.32, 0.59, 0.08, 0.52, 0.77, 0.89);
+box(pup, sand, -1.12, 0.83, -0.1, 0.25, 0.25, 0.29);
+for (const x of [-0.74, 0.24])
+  for (const z of [-0.3, 0.35]) {
+    box(pup, sand, x, 0.24, z, 0.37, 0.45, 0.33);
+    box(pup, muzzle, x + 0.05, 0.08, z + 0.065, 0.39, 0.18, 0.36);
+  }
+const face = group(pup, 0.61, 1.04, 0.09);
+face.rotation.y = 0.45;
+box(face, sand, 0, 0, 0, 1.13, 0.96, 0.9);
+box(face, muzzle, 0, 0.16, 0.46, 0.18, 0.61, 0.03);
+for (const i of [-1, 1]) {
+  const ear = group(face, i * 0.409, 0.63, -0.09);
+  ear.rotation.z = -i * 0.18;
+  box(ear, sand, 0, 0, 0, 0.36, 0.66, 0.25);
+  box(ear, sand, 0, 0.35, 0, 0.24, 0.13, 0.21);
+  box(ear, 0xd58267, 0, 0.08, 0.13, 0.227, 0.414, 0.04);
+  box(face, ink, i * 0.301, 0.058, 0.474, 0.198, 0.235, 0.058);
+  box(face, cream, i * 0.301 - 0.04, 0.115, 0.51, 0.063, 0.066, 0.03);
+  box(face, muzzle, i * 0.148, -0.227, 0.515, 0.336, 0.29, 0.19);
+}
+box(face, ink, 0, -0.145, 0.64, 0.238, 0.142, 0.104);
+box(face, pink, 0.04, -0.432, 0.59, 0.16, 0.173, 0.078);
+box(pup, 0x298e94, 0.276, 0.86, 0.01, 0.23, 0.68, 1.01);
+box(pup, gold, 0.26, 0.68, 0.546, 0.175, 0.06, 0.175, disc).rotation.x = pi / 2;
+const terrarium = group(scene, 7.46, 5.08, -6.42),
+  ship = group(scene, 7.46, 5.08, -6.42);
+function pane(parent, x, y, z, w, h, d, geo) {
+  const m = box(parent, 0xa0e5ef, x, y, z, w, h, d, geo);
+  m.userData.clearPane = true;
+  m.material = new T.MeshBasicMaterial({
+    color: 0x96edff,
+    transparent: true,
+    opacity: 0.115,
+    depthWrite: false,
+  });
+  m.castShadow = false;
+  return m;
+}
+for (const y of [0.095, 2.25]) box(terrarium, ink, 0, y, 0, 4.05, 0.17, 2.04);
+for (const side of [-1, 1]) {
+  pane(terrarium, 0, 1.18, side * 0.966, 3.94, 2.11, 0.035);
+  pane(terrarium, side * 1.96, 1.18, 0, 0.035, 2.11, 1.92);
+  for (const z of [-0.96, 0.96])
+    box(terrarium, blue, side * 1.96, 1.18, z, 0.09, 2.11, 0.09);
+}
+box(terrarium, 0x866342, 0, 0.245, 0, 3.9, 0.16, 1.88);
+for (let i = -7; i <= 7; i++)
+  box(terrarium, steel, 0.218 * i, 2.348, 0, 0.065, 0.03, 1.64);
+function twig(x, y, z, length, tilt) {
+  box(terrarium, 0x995d3d, x, y, z, length, 0.145, 0.17).rotation.z = tilt;
+}
+twig(-0.05, 0.84, 0.05, 3.7, 0.275);
+twig(0.57, 0.67, 0.07, 1.1, 1.18);
+twig(-1.2, 0.81, 0.04, 0.72, 1.27);
+for (const side of [-1, 1])
+  for (let i = 0; i < 5; i++)
+    box(
+      terrarium,
+      [0x44875a, 0x89be53, 0x4da771][i % 3],
+      side * (1.2 + i * 0.135),
+      0.55 + i * 0.098,
+      -0.55,
+      0.26,
+      0.67 + i * 0.17,
+      0.26,
+    ).rotation.z = side * (0.5 - i * 0.14);
+const cami = group(terrarium, 0.06, 1.19, 0.15);
+cami.rotation.z = 0.24;
+const leaf = 0x8adc54;
+box(cami, leaf, 0, 0, 0, 1.08, 0.47, 0.43);
+box(cami, 0xc0ed6c, 0.07, 0.267, 0, 0.68, 0.127, 0.39);
+for (let i = -1; i <= 1; i++)
+  box(cami, 0x3aa672, i * 0.272, 0.045, 0.224, 0.1, 0.329, 0.044).rotation.z =
+    -0.22;
+for (let i = 0; i < 27; i++) {
+  const a = i * 0.32,
+    r = 0.39 - i * 0.013;
+  box(
+    cami,
+    leaf,
+    -0.89 + r * Math.cos(a),
+    -0.09 + r * Math.sin(a),
+    0.045,
+    0.16,
+    0.16,
+    0.19,
+  );
+}
+box(cami, leaf, 0.66, 0.14, 0, 0.64, 0.55, 0.55);
+for (const side of [-1, 1]) {
+  box(cami, 0x50b963, side * 0.38, -0.25, 0.178, 0.18, 0.21, 0.241);
+  box(cami, 0xc8f17e, 0.71, 0.22, side * 0.31, 0.274, 0.274, 0.14);
+  box(cami, ink, 0.768, 0.235, side * 0.4, 0.112, 0.12, 0.045);
+}
+box(cami, 0x246754, 0.86, 0.006, 0.282, 0.23, 0.046, 0.037);
+// Model ship in a horizontal glass bottle.
+box(ship, brown, 0, 0.13, 0, 3.41, 0.26, 1.19);
+for (const x of [-1, 1]) box(ship, wood, x, 0.33, 0, 0.16, 0.25, 1.33);
+pane(ship, -0.23, 1.18, 0, 1.72, 2.89, 1.72, disc).rotation.z = pi / 2;
+pane(ship, 1.52, 1.18, 0, 0.71, 0.72, 0.71, disc).rotation.z = pi / 2;
+box(ship, 0xc28755, 1.92, 1.18, 0, 0.57, 0.32, 0.57, disc).rotation.z = pi / 2;
+for (const x of [-1.65, 1.17])
+  box(
+    ship,
+    mint,
+    x,
+    1.18,
+    0,
+    1.74,
+    0.052,
+    1.74,
+    new T.CylinderGeometry(0.5, 0.5, 1, 12, 1, true),
+  ).rotation.z = pi / 2;
+box(ship, 0x3284a1, -0.23, 0.565, 0, 2.58, 0.141, 0.82);
+box(ship, 0x964535, -0.23, 0.767, 0, 1.97, 0.29, 0.49);
+box(ship, gold, -0.23, 0.918, 0, 2.21, 0.075, 0.53);
+box(ship, ink, -0.34, 1.387, 0, 0.066, 1.124, 0.07);
+for (let i = 0; i < 6; i++) {
+  box(
+    ship,
+    cream,
+    -0.46 - i * 0.058,
+    1.735 - i * 0.131,
+    0,
+    0.178 + i * 0.116,
+    0.134,
+    0.064,
+  );
+  box(
+    ship,
+    0xffd797,
+    -0.204 + i * 0.063,
+    1.59 - i * 0.109,
+    0,
+    0.15 + i * 0.124,
+    0.112,
+    0.06,
+  );
+}
+box(ship, red, -0.126, 1.881, 0, 0.4, 0.13, 0.07);
 const cat = group(bed, 0, 0.35, 0),
   fur = 0xf79b45,
   stripe = 0xb95632;
@@ -1091,6 +1244,7 @@ const puppy = [
   ".xwwwwwwwwrrwwwwwx....",
   "..xxxxxxxxxxxxxxxx....",
 ];
+let channel = 0;
 let filmTick = -1;
 function television(time) {
   const tick = Math.floor(time * 16);
@@ -1155,16 +1309,53 @@ function television(time) {
     block("#fff5af", sx, sy, 5, 1);
     block("#fff5af", sx + 2, sy - 2, 1, 5);
   }
+  if (channel === 1) {
+    block("#20204b", 0, 0, 96, 80);
+    for (let i = 0; i < 32; i++)
+      block(
+        i % 3 ? "#fff4bb" : "#9978df",
+        95 - ((tick + i * 41) % 96),
+        (i * 31) % 80,
+        2,
+        2,
+      );
+    block("#fd9077", 61, 13, 18, 23);
+    block("#fd9077", 58, 16, 24, 17);
+    block("#ffdda4", 51, 23, 38, 3);
+    const y = 41 + Math.sin(time * 2) * 9;
+    block("#f9bc42", 12 - (tick % 6), y + 5, 19, 5);
+    block("#99dfe2", 22, y, 21, 14);
+    block("#e64e72", 43, y + 3, 6, 8);
+    block("#222150", 33, y + 4, 7, 6);
+    block("#f25d69", 23, y - 5, 6, 24);
+  } else if (channel === 2) {
+    block("#115d79", 0, 0, 96, 80);
+    block("#f5c17f", 0, 73, 96, 7);
+    for (let i = 0; i < 11; i++)
+      block("#6fca98", 8 * i, 66 + 5 * Math.sin(i), 3, 7);
+    for (let i = 0; i < 4; i++) {
+      const x = ((tick + i * 37) % 125) - 22,
+        y = 9 + 14 * i + 3 * Math.sin(i + time * 3);
+      block(i % 2 ? "#ff897b" : "#ffcd58", x, y, 15, 9);
+      block("#ffb28f", x - 4, y + 2, 5, 6);
+      block("#fcf0d6", x + 5, y, 3, 9);
+      block("#281f44", x + 11, y + 2, 2, 2);
+      block("#85e2dd", x + 17, y - 4 - (tick % 6), 2, 2);
+    }
+  }
   reel.needsUpdate = true;
 }
 television(0);
-let priorAngle = pi / 4;
 function tuneTV() {
   if (focus === tv) {
-    overview();
+    channel = (channel + 1) % 3;
+    filmTick = -1;
+    say(
+      ["Sky Paws", "Moon patrol", "Reef cam"][channel] +
+        " • Click to switch. Room takes us back.",
+    );
     return;
   }
-  priorAngle = angle;
   clear();
   pan.set(0, 0, 0);
   zoom = 1;
@@ -1757,7 +1948,7 @@ function review(
         " · " +
         (row.correct ? "✓ Correct" : "✕ Incorrect") +
         " · " +
-        row.section,
+        (row.topic || row.section),
     );
     line("strong", row.question);
     line("div", "You chose “" + row.choice + "”");
@@ -1965,9 +2156,337 @@ function clear() {
   paint.clearRect(0, 0, halo.width, halo.height);
   selected = null;
 }
+// Pixel portraits are shared between the menu and both coaching views.
+const pets = [
+  {
+    name: "Rufus",
+    species: "Tabby",
+    bio: "I’ll supervise. You do the clicking.",
+    bg: "#ffba83",
+    lines: [
+      "Paws off the pins.",
+      "Fine, I’m awake.",
+      "My expert opinion?",
+      "One step until nap time.",
+    ],
+  },
+  {
+    name: "Sunny",
+    species: "Frenchie",
+    bio: "We get to build a PC?! Let’s go!",
+    bg: "#ffdf88",
+    lines: [
+      "You’ve got this!",
+      "Oh! I know this one!",
+      "Teamwork!",
+      "Nice progress!",
+    ],
+  },
+  {
+    name: "Pip",
+    species: "Chameleon",
+    bio: "Um… I’m great at blending in.",
+    bg: "#87e4c3",
+    lines: [
+      "Psst…",
+      "One eye on the task.",
+      "Tiny tip…",
+      "No rush. I’ll branch out.",
+    ],
+  },
+];
+function portrait(id) {
+  const parts = [];
+  function px(c, x, y, w, h) {
+    parts.push(
+      '<rect fill="' +
+        c +
+        '" x="' +
+        x +
+        '" y="' +
+        y +
+        '" width="' +
+        w +
+        '" height="' +
+        h +
+        '"/>',
+    );
+  }
+  const dark = "#292038",
+    white = "#fff2d6",
+    rose = "#ff8396",
+    base = ["#ed803e", "#edb469", "#82ca61"][id];
+  if (id === 2) {
+    px(dark, 4, 12, 24, 12);
+    px(dark, 7, 8, 18, 18);
+    px(base, 5, 13, 22, 10);
+    px(base, 8, 9, 16, 16);
+    for (let i = 0; i < 3; i++) px("#479b61", 12 + i * 3, 7 - i, 2, 6);
+    for (const x of [4, 19]) {
+      px(dark, x, 10, 10, 10);
+      px("#d4ec72", x + 1, 11, 8, 8);
+      px(dark, x + 3, 13, 4, 5);
+      px(white, x + 3, 13, 2, 2);
+    }
+    px("#306044", 12, 22, 8, 1);
+    px(rose, 7, 20, 3, 1);
+    px(rose, 22, 20, 3, 1);
+  } else {
+    for (const x of [6, 20]) {
+      px(dark, x, 4, 6, 12);
+      px(dark, x - 1, 6, 8, 8);
+      px(base, x, 6, 6, 9);
+      px(rose, x + 1, 7, 4, 6);
+    }
+    px(dark, 4, 13, 24, 10);
+    px(dark, 6, 10, 20, 15);
+    px(dark, 9, 23, 14, 4);
+    px(base, 5, 14, 22, 8);
+    px(base, 7, 11, 18, 13);
+    px(white, 10, 21, 12, 5);
+    if (id === 0) {
+      for (const x of [11, 15, 19]) px("#b75630", x, 11, 2, 3);
+      for (const x of [6, 23]) px("#b75630", x, 20, 3, 1);
+    } else px(white, 15, 11, 2, 9);
+    for (const x of [9, 20]) {
+      px(dark, x, 16, 3, 4);
+      px(white, x, 16, 1, 1);
+    }
+    px(white, 11, 20, 10, 4);
+    px(id === 1 ? dark : rose, 14, 20, 4, 2);
+    px(dark, 15, 22, 2, 1);
+    px(dark, 13, 23, 6, 1);
+    if (id === 1) px(rose, 16, 24, 3, 3);
+  }
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges" style="background:' +
+    pets[id].bg +
+    '">' +
+    parts.join("") +
+    "</svg>"
+  );
+}
+let pet = 0,
+  started = false;
+const start = document.createElement("div");
+start.id = "intro";
+document.body.append(start);
+root.inert = true;
+root.classList.add("opening");
+function wordmark() {
+  const letters = {
+    B: "e99e99e",
+    Y: "9996222",
+    T: "f222222",
+    E: "f88e88f",
+    N: "9ddbb99",
+    C: "7888887",
+    H: "999f999",
+  };
+  return ["BYTE", "BENCH"]
+    .map((word, k) => {
+      let path = "";
+      [...word].forEach((c, x) =>
+        [...letters[c]].forEach((row, y) => {
+          for (let i = 0; i < 4; i++)
+            if (parseInt(row, 16) & (8 >> i))
+              path += "M" + (x * 5 + i) + " " + y + "h1v1h-1z";
+        }),
+      );
+      return (
+        '<svg aria-hidden="true" viewBox="0 0 24 7"><path fill="' +
+        (k ? "#ffbc61" : "#fff1ce") +
+        '" d="' +
+        path +
+        '"/></svg>'
+      );
+    })
+    .join("");
+}
+function titleScreen() {
+  start.className = "title";
+  start.innerHTML =
+    '<div class="splash"><div class="eyebrow">✦ &nbsp; PC BUILDING SIMULATOR</div><h1 aria-label="Byte Bench">' +
+    wordmark() +
+    '</h1><p>Build a PC. Solve the fault.<br>Secure your system.</p><button id="play">▶ &nbsp; PLAY</button></div>';
+  start.querySelector("#play").onclick = () => {
+    start.className = "choosing";
+    start.innerHTML =
+      '<div class="choices"><div class="eyebrow">BYTE BENCH &nbsp; / &nbsp; WORKSHOP</div><h1>Choose your coach</h1><div class="cards"></div><button class="back">← Back</button></div>';
+    pets.forEach((p, id) => {
+      const card = button(start.querySelector(".cards"), p.name, () =>
+        begin(id),
+      );
+      card.innerHTML =
+        portrait(id) +
+        "<div><strong>" +
+        p.name +
+        "</strong><small>" +
+        p.species +
+        "</small><p>“" +
+        p.bio +
+        "”</p></div>";
+    });
+    start.querySelector(".back").onclick = titleScreen;
+    start.querySelector(".cards button").focus();
+  };
+}
+const coach = document.createElement("div");
+coach.id = "coach";
+coach.innerHTML =
+  '<button aria-label="Toggle coaching tip" aria-expanded="true"></button><div class="speech" role="status"></div>';
+const avatar = coach.firstChild,
+  speech = coach.lastChild;
+function say(text) {
+  speech.textContent = text;
+  speech.hidden = false;
+  avatar.setAttribute("aria-expanded", "true");
+}
+avatar.onclick = () => {
+  speech.hidden = !speech.hidden;
+  avatar.setAttribute("aria-expanded", String(!speech.hidden));
+};
+function begin(id) {
+  pet = id;
+  bed.visible = id === 0;
+  slippers.visible = id !== 1;
+  ship.visible = pupBed.visible = id === 1;
+  terrarium.visible = id === 2;
+  avatar.innerHTML = portrait(id);
+  avatar.title = pets[id].name + " • Show or hide tip";
+  avatar.setAttribute("aria-label", avatar.title);
+  root.append(coach);
+  started = true;
+  root.inert = false;
+  root.classList.remove("opening");
+  start.remove();
+  overview();
+  if (!audio) toggleMusic();
+}
+ship.visible = pupBed.visible = terrarium.visible = false;
+titleScreen();
+const references = new Map(
+  [
+    ...trainingHTML.matchAll(
+      /\{ id: '([a-z]+)', name: '[^']*', category: '[^']*', desc: '([^']*)'/g,
+    ),
+  ].map(([, key, value]) => [key, value.replace(/\\u2014/g, "—")]),
+);
+const refIds = new Map([
+  [board, "board"],
+  [cpu, "cpu"],
+  [ram, "ram"],
+  [ssd, "ssd"],
+  [hdd, "hdd"],
+  [gpu, "gpu"],
+  [fans, "fan"],
+  [cooler, "cooler"],
+  [paste, "paste"],
+  [psu, "psu"],
+]);
+function workshopTip(s) {
+  const buddy = pets[pet];
+  if (focus === tv)
+    return say("Click the TV again to switch channels. Room takes us back.");
+  if (plume.visible)
+    return say(
+      ["That’s too hot for a nap!", "Whoa, smoke!", "Uh… that’s not fog."][
+        pet
+      ] + " Click the monitor to investigate.",
+    );
+  if (s.easterEgg) return say(s.info);
+  if (n === last)
+    return say(
+      "Click the monitor to " +
+        (hasSession ? "resume" : "start") +
+        " your training.",
+    );
+  if (selected && s !== steps[n])
+    return say(
+      "That’s " + s.name + ". Click Next to find " + steps[n].name + ".",
+    );
+  if (!n && !selected)
+    return say(
+      buddy.bio + " Click the CPU or Find. Tap ⓘ to learn about a part.",
+    );
+  const tips = new Map([
+    [cpu, "Line up the gold corner. No force needed."],
+    [ram, "Match the notches in slots A2 and B2."],
+    [ssd, "Slide the SSD into M.2 at an angle."],
+    [paste, "A little paste goes on top of the CPU."],
+    [cooler, "Remove the film before mounting the pump."],
+    [board, "Support the radiator as you fit the board."],
+    [gpu, "Seat the GPU in the long PCIe slot."],
+    [hdd, "Slide the HDD into the lower cage."],
+    [fans, "Check the airflow arrows for intake."],
+    [psu, "Keep mains power disconnected."],
+    [powerSwitch, "Ready for our first boot?"],
+  ]);
+  const action = selected
+    ? "Click " +
+      panel.querySelector("button.primary")?.textContent +
+      " to continue."
+    : "Click " + s.name + " or use Find.";
+  say(
+    buddy.lines[n % 4] +
+      " " +
+      (selected
+        ? (tips.get(s.obj) || s.info.split(". ")[0].replace(/\.$/, "") + ".") +
+          " "
+        : "") +
+      action,
+  );
+}
+const pad = document.createElement("div");
+pad.id = "dpad";
+pad.hidden = true;
+root.append(pad);
+const padToggle = button(ui("aside"), "✜ Pad", () => {
+  pad.hidden = !pad.hidden;
+  keys.clear();
+  padToggle.setAttribute("aria-pressed", String(!pad.hidden));
+});
+padToggle.id = "padSwitch";
+padToggle.setAttribute("aria-pressed", "false");
+padToggle.setAttribute("aria-label", "Toggle directional pad");
+for (const [key, caption, arrow] of [
+  ["w", "Up", "▲"],
+  ["a", "Left", "◀"],
+  ["s", "Down", "▼"],
+  ["d", "Right", "▶"],
+]) {
+  const el = button(pad, arrow, () => {});
+  el.setAttribute("aria-label", "Pan " + caption);
+  el.className = key;
+  el.onpointerdown = (e) => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    keys.add(key);
+    movePan(
+      +(key === "d") - +(key === "a"),
+      +(key === "s") - +(key === "w"),
+      span * 0.027,
+    );
+  };
+  el.onpointerup =
+    el.onpointercancel =
+    el.onlostpointercapture =
+      () => keys.delete(key);
+  el.onclick = (e) => {
+    if (!e.detail)
+      movePan(
+        +(key === "d") - +(key === "a"),
+        +(key === "s") - +(key === "w"),
+        span * 0.06,
+      );
+  };
+}
+
 const pan = new T.Vector3();
 function overview() {
-  if (focus === tv) angle = priorAngle;
+  angle = viewAngle = pi / 4;
+  keys.clear();
+  drag = null;
   pan.set(0, 0, 0);
   clear();
   focus = null;
@@ -2036,6 +2555,14 @@ function show() {
       install,
       true,
     );
+  if (started && !inTraining) workshopTip(s);
+  if (!s.easterEgg && !plume.visible && n !== last) {
+    const help = button(panel.querySelector("h2"), "ⓘ", () =>
+      say(references.get(refIds.get(s.obj)) || s.info),
+    );
+    help.className = "learn";
+    help.setAttribute("aria-label", "About " + s.name);
+  }
   if (selected)
     button(panel, "Close", () => {
       clear();
@@ -2217,6 +2744,11 @@ function drawChecklist(active) {
     ? active.name + " • " + active.detail
     : "Find the four components inside the PC.";
   panel.append(message);
+  say(
+    complete
+      ? "All four found! Return to UEFI."
+      : "Click the CPU, RAM, SSD and HDD or their numbered markers.",
+  );
   button(
     panel,
     complete ? "Return to UEFI" : "Back to monitor",
@@ -2273,6 +2805,8 @@ function openMonitor() {
 function revealTraining() {
   if (!inTraining || !consoleView.hidden) return;
   consoleView.hidden = false;
+  consoleView.querySelector("header").prepend(coach);
+  say(trainingCue);
   if (!hasSession) {
     trainingFrame.srcdoc = trainingHTML;
     hasSession = true;
@@ -2283,6 +2817,7 @@ function leaveMonitor() {
   if (!inTraining) return;
   inTraining = false;
   consoleView.hidden = true;
+  root.append(coach);
   syncTraining();
   root.inert = false;
   root.classList.remove("monitor-view");
@@ -2293,9 +2828,19 @@ function leaveMonitor() {
   show();
 }
 consoleView.querySelector("button").onclick = leaveMonitor;
+let trainingCue = "Click Start training when you’re ready.";
 window.addEventListener("message", (e) => {
   if (e.source !== trainingFrame.contentWindow || n !== last || !hasSession)
     return;
+  if (
+    ["pet-cue", "pet-note"].includes(e.data?.type) &&
+    typeof e.data.text === "string"
+  ) {
+    if (e.data.type === "pet-cue")
+      trainingCue = pets[pet].lines[e.data.text.length % 4] + " " + e.data.text;
+    if (inTraining) say(e.data.type === "pet-note" ? e.data.text : trainingCue);
+    return;
+  }
   if (
     e.data?.type === "bench-report" &&
     [1, 2, 3].includes(e.data.level) &&
@@ -2369,12 +2914,19 @@ r.domElement.onpointermove = (e) => {
   movePan(x, y * 1.43, span / innerHeight);
 };
 r.domElement.onpointercancel = () => (drag = null);
+function ancestorsVisible(o) {
+  while (o) {
+    if (!o.visible) return false;
+    o = o.parent;
+  }
+  return true;
+}
 r.domElement.onpointerup = (e) => {
   const moved = drag?.moved;
   drag = null;
   if (moved) return;
 
-  if (e.button || inTraining) return;
+  if (!started || e.button || inTraining) return;
   mouse.set(
     (e.clientX / innerWidth) * 2 - 1,
     1 - (e.clientY / innerHeight) * 2,
@@ -2395,6 +2947,7 @@ r.domElement.onpointerup = (e) => {
     let o = hit.object;
     if (
       !o.visible ||
+      !ancestorsVisible(o) ||
       o.parent?.visible === false ||
       (!powerSwitch.visible && powerSwitch.getObjectById(o.id))
     )
@@ -2402,6 +2955,14 @@ r.domElement.onpointerup = (e) => {
     while (o) {
       if (o === tv) {
         tuneTV();
+        return;
+      }
+      if (o === pup || o === cami) {
+        say(
+          pet === 1
+            ? "Sunny here! Did somebody say walk?"
+            : "Pip here. I was hoping you wouldn’t spot me.",
+        );
         return;
       }
       if (o === cat || o === pythonBook) {
@@ -2452,7 +3013,7 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") endInspection();
     return;
   }
-  if (sheet.open || e.target === radio) return;
+  if (!started || sheet.open || e.target === radio) return;
   const k = e.key.toLowerCase();
   if (inTraining) {
     if (k === "escape") leaveMonitor();
@@ -2491,6 +3052,8 @@ r.setAnimationLoop((ms) => {
     dt = Math.min(0.05, t - prev);
   prev = t;
   if (back.visible) twinkle(t);
+  if (pupBed.visible) pup.rotation.y = 0.043 * Math.sin(t * 2.5);
+  if (terrarium.visible) cami.position.y = 1.19 + 0.029 * Math.sin(t * 1.9);
   if (tv.visible) television(t);
   sprite.position.y = 0.42 + 0.077 * Math.sin(t * 3.45);
   if (plume.visible) drift(dt);
@@ -2528,6 +3091,10 @@ r.setAnimationLoop((ms) => {
   }
   const ratio = innerWidth / innerHeight;
   target.set(0, 6.25, 2);
+  if (!started && innerWidth > 790)
+    target.add(
+      new T.Vector3(-1, 0, 1).multiplyScalar(Math.min(9, ratio * 4.65)),
+    );
   if (focus === station)
     target.set(testX - 0.92, lift + (plume.visible ? 5.03 : 4), testZ);
   else if (focus === tv) crt.getWorldPosition(target);
@@ -2651,7 +3218,7 @@ function fallback(canvas) {
           return;
         const depth = points.reduce((s, p) => s + p[2], 0) / points.length;
         faces.push([
-          m === glass
+          m === glass || m.userData.clearPane
             ? -2
             : m === sky
               ? 1.5
@@ -2759,7 +3326,13 @@ function fallback(canvas) {
     for (const [, pts, color, m] of faces.sort((a, b) => b[0] - a[0])) {
       if (m === sky) continue;
       for (let i = 2; i < pts.length; i++)
-        triangle(pts[0], pts[i - 1], pts[i], color, m === glass);
+        triangle(
+          pts[0],
+          pts[i - 1],
+          pts[i],
+          color,
+          m === glass || m.userData.clearPane,
+        );
     }
     g.putImageData(pixels, 0, 0);
     if (tv.visible) {

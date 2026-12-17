@@ -834,7 +834,9 @@
         .firmware-check input{width:20px;height:20px;accent-color:#2dd4bf;flex-shrink:0}
         .firmware-check:has(:checked){color:#74f1cf;border-color:#2dd4bf;background:#103931}
         #quizChoices button:disabled{opacity:.55;cursor:default}
-    </style>
+    .part-hint {margin-left:auto;flex:none;background:#172739;color:#75f2dd;border:1px solid #457079;border-radius:50%;font:700 18px monospace;width:29px;height:29px;cursor:pointer}
+.part-hint:hover{background:#355573}
+</style>
 </head>
 <body>
 
@@ -1024,7 +1026,11 @@
         // Retain attempts, including mistakes corrected on a later try.
         const attempts = [[], [], []];
         function record(level, section, question, choice, expected, correct) {
-            attempts[level-1].push({section, question, choice, expected, correct});
+            const topic=section;
+            if(level===2) section=section.startsWith('MISSION 1')?'Cooling repair':
+              CYBER_TOOLS.some(tool=>tool.title===section)?'Investigation':'Response';
+            if(level===3 && section.startsWith('MISSION')) section=section.startsWith('MISSION 1')?'First boot':'System security';
+            attempts[level-1].push({section,topic,question,choice,expected,correct});
         }
         function publishReport(level) {
             window.parent.postMessage({type:'bench-report',level,rows:attempts[level-1],score:gameState.score}, '*');
@@ -1337,6 +1343,13 @@
                         <div class="part-icon">${SVG_ICONS[partData.category] || SVG_ICONS.board}</div>
                         <div class="part-name">${partData.name}</div>
                     `;
+                    if(window!==window.parent){
+                      const hint=document.createElement('button');
+                      hint.type='button';hint.className='part-hint';hint.textContent='ⓘ';
+                      hint.setAttribute('aria-label','About '+partData.name);
+                      hint.addEventListener('click',e=>{e.stopPropagation();parent.postMessage({type:'pet-note',text:partData.desc},'*')});
+                      card.append(hint);
+                    }
                     card.addEventListener('dragstart', (e) => {
                         if (gameState.round === 3) { e.preventDefault(); return; }
                         e.dataTransfer.setData('text/plain', partId);
@@ -1485,7 +1498,7 @@
             quizChoices.innerHTML = '';
             const feedback = document.createElement('p');
             feedback.className = 'setup-status';
-            options.forEach(option => {
+            shuffleItems(options).forEach(option => {
                 const btn = document.createElement('button');
                 btn.className = 'quiz-btn';
                 btn.textContent = option.text;
@@ -1887,7 +1900,7 @@
           campaignStage = 'level3Active';
           const step = mission.steps[level3StepIndex];
           updateLevel3Progress(level3StepIndex, mission.steps.length, 'MISSION ' + (level3MissionIndex + 1));
-          showMissionChoice(mission.name + ' (' + (level3StepIndex + 1) + '/' + mission.steps.length + ')', step.q, shuffleItems(step.options), () => {
+          showMissionChoice(mission.name + ' (' + (level3StepIndex + 1) + '/' + mission.steps.length + ')', step.q, step.options, () => {
             level3StepIndex++;
             updateLevel3Progress(level3StepIndex, mission.steps.length, 'MISSION ' + (level3MissionIndex + 1));
             level3NextStep();
@@ -1977,7 +1990,7 @@
             const quiz = quizSet[Math.floor(Math.random() * quizSet.length)];
             quizQuestion.textContent = quiz.q;
             quizChoices.innerHTML = '';
-            quiz.choices.forEach((choice, index) => {
+            shuffleItems(quiz.choices.map((choice,index)=>({choice,index}))).forEach(({choice,index}) => {
                 const btn = document.createElement('button');
                 btn.className = 'quiz-btn';
                 btn.textContent = choice;
@@ -2458,7 +2471,7 @@
                 }
                 const feedback = document.createElement('p');
                 feedback.className = 'setup-status';
-                step.choices.forEach((choice, index) => {
+                shuffleItems(step.choices.map((choice,index)=>({choice,index}))).forEach(({choice,index}) => {
                     const btn = document.createElement('button');
                     btn.className = 'quiz-btn';
                     btn.textContent = choice;
@@ -2803,6 +2816,33 @@
             }
         }, { once: true });
         updateBgmButtonVisual();
+        if(window.parent!==window){
+          let lastCue='';
+          function coach(){
+            const main=mainOverlay.classList.contains('active');
+            const quiz=quizOverlay.classList.contains('active');
+            let text;
+            if(guideModal.classList.contains('active')) text='Look up a topic here. Close the guide to return.';
+            else if(quiz){
+              const title=quizTitle.textContent;
+              if(title.includes('UEFI')) text='Inspect the four parts, then confirm detection.';
+              else if(title.includes('INSPECTION'))text='Read the finding and return to inspect the other parts.';
+              else if(quizChoices.querySelector('.cyber-options button:disabled'))text='Good finding! Read the explanation and continue.';
+              else if(quizChoices.querySelector('.setup-status')?.textContent)text='Read the feedback and try another choice.';
+              else if(quizChoices.querySelector('.btn:not([hidden])') || !quizChoices.querySelector('.quiz-btn'))text='Read the explanation, then continue.';
+              else if(campaignStage.startsWith('level3'))text=level3MissionIndex===0 && campaignStage!=='level3Assessment'?'Choose the next safe boot or installation step.':'Check the scenario before choosing your answer.';
+              else if(campaignStage.startsWith('level2'))text=campaignStage.includes('Cyber')?'Compare the evidence before choosing a response.':'Use the cooling findings to choose your next step.';
+              else text=title.includes('WIRELESS')?'Check the adapter and choose a trusted network.':title.includes('PERIPHERALS')?'Match the device with its port.':'Pick the answer that fits the question.';
+            }else if(main) text=overlayBtn.style.display==='none'?'Read the briefing and choose the next activity.':'Read the briefing, then click “'+overlayBtn.textContent.trim()+'”.';
+            else if(campaignStage==='level2Investigating')text=missionRequired.every(id=>missionInspected.has(id))?'Submit your diagnosis.':'Click the cooler, case fan and paste to gather evidence.';
+            else if(campaignStage==='level2Cyber')text=cyberReviewed.size===CYBER_TOOLS.length?'Ready to submit your diagnosis.':'Open each tool and interpret its finding.';
+            else if(gameState.round===3)text='Click each setup activity in the tray to complete it.';
+            else text=gameState.selectedPartId?'Now click the matching socket on the board.':'Click a part and its socket, or drag it. Tap ⓘ for help.';
+            if(text!==lastCue){parent.postMessage({type:'pet-cue',text},'*');lastCue=text}
+          }
+          new MutationObserver(coach).observe(document.body,{attributes:true,attributeFilter:['class','hidden'],childList:true,subtree:true});
+          coach();
+        }
     </script>
 </body>
 </html>

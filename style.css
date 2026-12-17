@@ -651,3 +651,147 @@
   overflow: visible;
   max-height: none;
 }
+
+/* Inspectable prints and campaign rewards */
+#wall-print,
+#certificate {
+  box-sizing: border-box;
+  max-width: 95vw;
+  max-height: 94dvh;
+  background: #242139;
+  color: #fff1d2;
+  border: 4px solid #ffd16a;
+  padding: clamp(10px, 2vw, 22px);
+  font: bold 15px/1.45 monospace;
+  text-align: center;
+}
+#wall-print::backdrop,
+#certificate::backdrop {
+  background: #100e20cc;
+}
+#wall-print h2 {
+  font-size: clamp(16px, 4vw, 23px);
+  margin: 0;
+  color: #83f6dd;
+}
+#wall-print canvas,
+#certificate canvas {
+  display: block;
+  height: auto;
+  margin: 12px auto;
+}
+#wall-print canvas {
+  width: min(72vw, 51dvh, 432px);
+  image-rendering: pixelated;
+  outline: 3px solid #fff1d2;
+}
+#certificate {
+  width: min(94vw, 840px);
+}
+#certificate header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  color: #83f6dd;
+  text-align: left;
+  font-size: 18px;
+}
+#certificate canvas {
+  width: min(100%, 85dvh);
+}
+#certificate label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  text-align: left;
+}
+#certificate input {
+  font: inherit;
+  min-width: 0;
+  flex: 1 1 155px;
+  padding: 7px;
+  color: #242139;
+  background: #fff1d2;
+  border: 2px solid #f6bd77;
+}
+#wall-print button,
+#certificate button,
+#certificate a {
+  display: inline-block;
+  font: inherit;
+  cursor: pointer;
+  color: #241f35;
+  background: #ffd16a;
+  border: 2px solid #fff1d2;
+  padding: 6px 14px;
+  text-decoration: none;
+}
+#certificate button {
+  white-space: nowrap;
+  font-size: 14px;
+}
+#wall-print button:hover,
+#certificate button:hover,
+#certificate a:hover {
+  background: #83f6dd;
+}
+#bench-report .prize {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  margin: 9px 0;
+  background: #302b46;
+  color: #fff1d2;
+  font: 14px/1.3 system-ui;
+}
+#bench-report .prize canvas {
+  image-rendering: pixelated;
+  width: 48px;
+  height: 48px;
+}
+#bench-report .prize strong {
+  font: bold 17px monospace;
+  color: #ffd16a;
+}
+#bench-report .prize button {
+  background: #83f6dd;
+  color: #241f35;
+  margin-left: auto;
+}
+#bench-report .prize button:hover {
+  background: #ffd16a;
+}
+#pc-training #coach {
+  min-width: 0;
+}
+@media (max-width: 480px), (max-height: 580px) {
+  #bench-report .prize {
+    font-size: 12px;
+    gap: 6px;
+    margin: 4px 0;
+    padding: 6px;
+  }
+  #bench-report .prize canvas {
+    width: 32px;
+    height: 32px;
+  }
+  #bench-report .prize strong {
+    font-size: 14px;
+  }
+  #bench-report .prize button {
+    max-width: 104px;
+  }
+  #bench-report ol {
+    min-height: 100px;
+  }
+  #bench-report {
+    overflow: auto;
+  }
+  #pc-training header > button {
+    max-width: 94px;
+  }
+}

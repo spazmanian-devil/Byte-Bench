@@ -1,3 +1,10 @@
+import {
+  drawPet,
+  makePrint,
+  makeCertificate,
+  cupImage,
+  awards,
+} from "./pixel-art.js";
 import "./style.css";
 import * as T from "three";
 
@@ -158,6 +165,9 @@ box(back, wood, 0, 10.5, -7.73, 13, 0.32, 0.54);
 box(back, wood, 0, 3.76, -7.52, 13, 0.28, 1.12);
 // Three strands of jewel lights follow the top edge of the window.
 const bulbs = [0xff8178, 0xffd865, 0x79f5cb, 0x89bdff, 0xfca4e4];
+const fairyLights = [];
+const sparkle = new T.Color(0xffffff);
+const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 for (let j = 0; j < 3; j++) {
   const loop = [];
   for (let i = 0; i <= 16; i++) {
@@ -182,6 +192,7 @@ for (let j = 0; j < 3; j++) {
         color: bulbs[(j * 8 + (i - 1) / 2) % 5],
       });
       light.castShadow = false;
+      fairyLights.push({ light, tint: light.material.color.clone() });
       box(back, cream, x, y - 0.27, -7.42, 0.1, 0.13, 0.1);
     }
   }
@@ -286,8 +297,20 @@ const bands = [
 ];
 function city(t) {
   bands.forEach((c, i) => rect(c, 0, i * 11, 184, 11));
-  for (let i = 0; i < 22; i++)
-    rect("#ffe4c8", (i * 71) % 184, (i * 29) % 33, 1, 1);
+  for (let i = 0; i < 28; i++) {
+    const x = 1 + ((i * 71) % 182),
+      y = 2 + ((i * 29) % 32);
+    const glow =
+      0.5 + 0.5 * Math.sin((calm ? 0 : t) * (1.4 + (i % 3) * 0.52) + i * 2.4);
+    ctx.globalAlpha = 0.26 + 0.74 * glow;
+    rect("#fff7ce", x, y, 1, 1);
+    if (glow > 0.88 && i % 2 === 0) {
+      ctx.globalAlpha = (glow - 0.88) * 5;
+      rect("#fff7ce", x - 1, y, 3, 1);
+      rect("#fff7ce", x, y - 1, 1, 3);
+    }
+    ctx.globalAlpha = 1;
+  }
   for (let y = -12; y <= 12; y++) {
     const w = Math.round(Math.sqrt(150 - y * y));
     rect("#fff2b2", 131 - w, 31 + y, 2 * w, 1);
@@ -367,16 +390,16 @@ function twinkle(t) {
   if (tick === starTick) return;
   starTick = tick;
   city(t);
-  for (let i = 1; i < 22; i++) {
-    const x = (i * 71) % 184,
-      y = (i * 29) % 33;
-    if (y > 17 || (x > 117 && x < 145)) continue;
-    const glow = 0.5 + 0.5 * Math.sin(t * (1.4 + (i % 3) * 0.52) + i * 2.4);
-    rect(bands[Math.floor(y / 11)], x, y, 1, 1);
-    ctx.globalAlpha = 0.24 + 0.76 * glow;
-    rect("#fff2cb", x, y, 1, 1);
-    ctx.globalAlpha = 1;
-  }
+  fairyLights.forEach(({ light, tint }, i) => {
+    const glow =
+      (1 + Math.sin((calm ? 0 : t) * (1.56 + (i % 4) * 0.31) + i * 2.4)) * 0.5;
+    light.material.color
+      .copy(tint)
+      .multiplyScalar(0.46 + glow * 0.54)
+      .lerp(sparkle, glow ** 5 * 0.45);
+    const scale = 1 + 0.17 * glow;
+    light.scale.set(0.16 * scale, 0.21 * scale, 0.16 * scale);
+  });
   sky.material.map.needsUpdate = true;
 }
 const lift = 0.76;
@@ -543,214 +566,52 @@ for (const [x, z, c] of [
       -i * 0.39,
     );
 }
-// Framed pixel art
-function poster(wall, u, y, size, bg, fg, pixels) {
+// Flat prints use a single texture per design. Clicking a frame opens the pixel art.
+const gallery = document.createElement("dialog");
+gallery.id = "wall-print";
+gallery.setAttribute("aria-labelledby", "print-name");
+gallery.innerHTML =
+  '<h2 id="print-name"></h2><div></div><button type="button">Close ×</button>';
+gallery.querySelector("button").onclick = () => gallery.close();
+document.body.append(gallery);
+function wallPrint(wall, u, y, size, title, kind) {
   const side = wall === left;
   const frame = group(wall, side ? -9.79 : u, y, side ? u : -7.79);
   if (side) frame.rotation.y = pi / 2;
   frame.scale.setScalar(size);
   box(frame, ink, 0, 0, 0, 3.15, 3.76, 0.09);
   box(frame, cream, 0, 0, 0.055, 3, 3.61, 0.04);
-  box(frame, bg, 0, 0, 0.083, 2.84, 3.44, 0.032);
-  const palette = { a: fg, b: ink, c: cream, d: red, e: gold, f: mint };
-  pixels.forEach((row, j) => {
-    for (let i = 0; i < row.length;) {
-      const c = row[i];
-      let count = 1;
-      while (row[i + count] === c) count++;
-      if (palette[c])
-        box(
-          frame,
-          palette[c],
-          (i + count / 2 - row.length / 2) * 0.205,
-          (pixels.length / 2 - j - 0.5) * 0.205,
-          0.118,
-          0.206 * count,
-          0.206,
-          0.04,
-        );
-      i += count;
-    }
-  });
-  for (const [x, y] of [
-    [-1.03, 1.28],
-    [1.05, -1.28],
-  ]) {
-    box(frame, gold, x, y, 0.121, 0.38, 0.09, 0.04);
-    box(frame, gold, x, y, 0.122, 0.09, 0.38, 0.04);
-  }
-  return frame;
-}
-// Original miniature prints with hand-lettered pixel titles.
-const glyphs = {
-  A: "25755",
-  B: "65656",
-  C: "34443",
-  D: "65556",
-  E: "74647",
-  F: "74644",
-  H: "55755",
-  K: "55655",
-  L: "44447",
-  O: "75557",
-  R: "65655",
-  T: "72222",
-  U: "55557",
-  I: "72227",
-  P: "65644",
-  S: "74317",
-  V: "55552",
-};
-function printTitle(frame, words, y, unit, color) {
-  [...words].forEach((letter, i) => {
-    if (!glyphs[letter]) return;
-    [...glyphs[letter]].forEach((row, j) => {
-      for (let k = 0; k < 3; k++)
-        if (Number(row) & (4 >> k))
-          box(
-            frame,
-            color,
-            ((i - (words.length - 1) / 2) * 4 + k - 1) * unit,
-            y - j * unit,
-            0.164,
-            unit * 1.02,
-            unit * 1.02,
-            0.026,
-          );
-    });
-  });
-}
-// Gallery above the workbench. Each print uses the same mat and type scale.
-const prints = [
-  [
-    "PC PARTS",
-    0x203c55,
-    0x92c1da,
-    [
-      ".eeee...ffff.",
-      "eabbbe..fbfb.",
-      "eabcbe..fbfb.",
-      "eabbbe..fbfb.",
-      ".eeee...eeee.",
-      ".............",
-      ".aaaaaaaaaaa.",
-      ".abccbabccba.",
-      ".acbbcaccbca.",
-      ".abccbabccba.",
-      ".aaaaaaaeeea.",
-    ],
-  ],
-  [
-    "RUFUS",
-    0x425674,
-    0xfa9741,
-    [
-      ".a.........a.",
-      ".ada.....ada.",
-      ".aaddaaaddaa.",
-      ".aaadaaaadaa.",
-      "aaaaaaaaaaaaa",
-      "aabbaaaaabbaa",
-      "aaaacccccaaaa",
-      ".aaaccdccaaa.",
-      "..aacbcbcca..",
-      "...acccccaa..",
-      "..ccc...ccc..",
-    ],
-  ],
-  [
-    "I LOVE",
-    0x532e48,
-    0xc28533,
-    [
-      "....dd.dd....",
-      ".....ddd.....",
-      "...eeeeeee...",
-      "..ecceeeeea..",
-      ".eebbbeebbbe.",
-      ".ebcccbcccba.",
-      ".ebcbbcbbcba.",
-      ".eebbbeebbaa.",
-      ".eaaaaaaaaaa.",
-      "..ebbbbbbba..",
-      "...eeeeeee...",
-    ],
-  ],
-  [
-    "",
-    0x33325c,
-    0xb67a38,
-    [
-      ".eeeeeeeeeea.",
-      ".eaccccccaca.",
-      ".eaaaaaaaaea.",
-      ".eebbbbbbeea.",
-      ".eebffffbeea.",
-      ".eebfddfbeea.",
-      ".eebfddfbeea.",
-      ".eebffffbeea.",
-      ".eebbbbbbeea.",
-      ".eeeeeeeeeea.",
-      ".eaaaaaaeeea.",
-      ".eaaaaaaaea..",
-      ".eeccccceaa..",
-      ".aaaaaaaaaa..",
-    ],
-  ],
-];
-prints.forEach(([title, bg, fg, rows], i) => {
-  const f = poster(
-    left,
-    -5.73 + i * 3.31,
-    9.27,
-    0.93,
-    bg,
-    fg,
-    title ? ["", "", "", "", ...rows] : rows,
+  const canvas = makePrint(kind);
+  const texture = new T.CanvasTexture(canvas);
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.minFilter = texture.magFilter = T.NearestFilter;
+  texture.generateMipmaps = false;
+  const face = new T.Mesh(
+    new T.PlaneGeometry(2.84, 3.44),
+    new T.MeshBasicMaterial({ map: texture }),
   );
-  if (title)
-    printTitle(f, title, 1.47, title.length > 6 ? 0.081 : 0.106, cream);
-});
-const hills = poster(back, -8.17, 8.98, 0.95, 0x213557, 0x38b39a, [
-  "",
-  "",
-  "",
-  "",
-  "....ddd....c.",
-  "...dbbbd..ec.",
-  "...dcccd...c.",
-  "...dcbcd...c.",
-  "....ccc....c.",
-  "..daaaaad.eee",
-  ".ddaeeeadccb.",
-  "..daaaaad..b.",
-  "..dabbbad....",
-  "...bb.bb.....",
-  "..eeb.bee....",
-  "aaaaaaaaaaaaa",
-]);
-printTitle(hills, "HIROOL", 1.5, 0.108, gold);
-const future = poster(back, 8.02, 8.98, 0.97, 0x29274e, 0x93a6cf, [
-  ".............",
-  ".............",
-  ".............",
-  ".............",
-  ".........c...",
-  "........c....",
-  ".......ccc...",
-  "........c....",
-  "....aa.c.....",
-  "...abbac.....",
-  "..aaaaaaa....",
-  "ddbabbbabeeee",
-  "eeebdddbddd..",
-  ".............",
-  ".............",
-  ".............",
-]);
-printTitle(future, "BACK", 1.54, 0.131, gold);
-printTitle(future, "TO THE", 0.77, 0.061, cream);
-printTitle(future, "PAST", -1.05, 0.127, 0xff9656);
+  face.position.z = 0.085;
+  frame.add(face);
+  function setImage(image) {
+    texture.image = image;
+    texture.needsUpdate = true;
+    face.userData.paper = image.getContext("2d").getImageData(0, 0, 72, 88);
+  }
+  setImage(canvas);
+  frame.userData.openPrint = () => {
+    keys.clear();
+    gallery.querySelector("h2").textContent = title;
+    gallery.querySelector("div").replaceChildren(texture.image);
+    gallery.showModal();
+  };
+  return setImage;
+}
+wallPrint(left, -5.73, 9.27, 0.93, "Game On", "pad");
+const changePortrait = wallPrint(left, -2.42, 9.27, 0.93, "Rufus", "rufus");
+wallPrint(left, 0.89, 9.27, 0.93, "Dragon Page Inposition", "dragon");
+wallPrint(left, 4.2, 9.27, 0.93, "Tony Squawk • Pro Skater", "hawk");
+wallPrint(back, -8.17, 8.98, 0.95, "Pulp Friction", "pulp");
+wallPrint(back, 8.02, 8.98, 0.97, "Back to the Past", "past");
 // Round billiard-ball rug with stitched rings and a block numeral.
 const rug = group(scene, -0.59, 0, 1.78);
 rug.scale.set(1.87, 1.45, 1.87);
@@ -1847,6 +1708,97 @@ for (let i = 0; i < 5; i++) {
   box(clipboard, blue, 0.14, 0.15, -0.5 + i * 0.29, 0.79, 0.025, 0.049);
 }
 const reports = new Map();
+// The empty corner of the workbench becomes a trophy stand after assembly.
+const rack = group(scene, -7.82, lift + 2.52, -4.9);
+rack.rotation.y = pi / 4;
+const cups = awards.map((title, i) => {
+  const cup = group(rack, (i - 1) * 1.24, 0, 0);
+  cup.visible = false;
+  cup.userData.level = i + 1;
+  const finish = [0xd18456, 0xbad4e3, 0xffc04a][i],
+    shine = [0xffc696, 0xf0f7ff, 0xffed99][i];
+  box(cup, ink, 0, 0.126, 0, 0.84, 0.252, 0.69);
+  box(cup, finish, 0, 0.129, 0.353, 0.61, 0.154, 0.026);
+  for (let j = 0; j <= i; j++)
+    box(cup, ink, (j - i / 2) * 0.12, 0.133, 0.372, 0.05, 0.1, 0.023);
+  box(cup, shine, 0, 0.286, 0, 0.61, 0.09, 0.52, disc);
+  box(cup, finish, 0, 0.46, 0, 0.152, 0.345, 0.152);
+  box(
+    cup,
+    finish,
+    0,
+    0.706,
+    0,
+    0.687,
+    0.388,
+    0.687,
+    new T.CylinderGeometry(0.51, 0.19, 1, 10),
+  );
+  box(cup, shine, 0, 0.92, 0, 0.771, 0.102, 0.77, disc);
+  box(cup, brown, 0, 0.977, 0, 0.585, 0.016, 0.585, disc);
+  for (const side of [-1, 1]) {
+    box(cup, finish, side * 0.407, 0.853, 0, 0.238, 0.066, 0.077);
+    box(cup, shine, side * 0.51, 0.744, 0, 0.068, 0.248, 0.077);
+    box(cup, finish, side * 0.38, 0.622, 0, 0.321, 0.066, 0.077);
+  }
+  cup.scale.setScalar(0.91 + i * 0.085);
+  return cup;
+});
+let completedOn = "",
+  trainee = "";
+const certificate = document.createElement("dialog");
+certificate.id = "certificate";
+certificate.setAttribute("aria-label", "Byte Bench certificate of completion");
+certificate.innerHTML =
+  '<header><strong>Byte Bench complete!</strong><button type="button">Close ×</button></header><label>Name on certificate (optional)<input maxlength="50" autocomplete="off" placeholder="Name or nickname"></label><div></div><a download="Byte-Bench-Certificate.png">Download certificate (PNG)</a>';
+document.body.append(certificate);
+const nameField = certificate.querySelector("input");
+const download = certificate.querySelector("a");
+certificate.querySelector("button").onclick = () => certificate.close();
+let previewTimer;
+function updateCertificate() {
+  clearTimeout(previewTimer);
+  trainee = nameField.value.trim();
+  const image = makeCertificate(trainee, completedOn, pet, pets[pet].species);
+  certificate.querySelector("div").replaceChildren(image);
+  download.href = image.toDataURL("image/png");
+}
+nameField.oninput = () => {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(updateCertificate, 180);
+};
+download.onclick = () => {
+  if (trainee !== nameField.value.trim()) updateCertificate();
+};
+function viewCertificate() {
+  if (!completedOn) return;
+  keys.clear();
+  updateCertificate();
+  certificate.showModal();
+}
+const monitorAward = document.createElement("button");
+monitorAward.textContent = "Certificate";
+monitorAward.onclick = viewCertificate;
+monitorAward.hidden = true;
+function showPrize(level) {
+  const prize = document.createElement("div");
+  prize.className = "prize";
+  const cup = cupImage(level - 1);
+  cup.setAttribute("aria-label", "Level " + level + " trophy");
+  const label = document.createElement("strong");
+  label.textContent = awards[level - 1];
+  const desc = document.createElement("div");
+  desc.append(
+    label,
+    document.createElement("br"),
+    "Level " + level + " trophy earned",
+  );
+  prize.append(cup, desc);
+  if (level === 3 && completedOn)
+    button(prize, "Get certificate", viewCertificate, true);
+  sheet.querySelector("header").after(prize);
+}
+
 const sheet = document.createElement("dialog");
 sheet.id = "bench-report";
 sheet.setAttribute("aria-label", "Level reports");
@@ -1873,6 +1825,7 @@ function review(
   sheet.innerHTML =
     '<header><strong>BENCH REPORTS</strong><button aria-label="Close report">Close ×</button></header><div class="pager"></div><div class="tabs" role="group" aria-label="Report section"></div><p aria-live="polite"></p><ol></ol><footer></footer>';
   sheet.querySelector("header button").onclick = () => sheet.close();
+  showPrize(level);
   const pager = sheet.querySelector(".pager");
   function turn(direction) {
     review(pages[page + direction]);
@@ -2171,7 +2124,7 @@ const pets = [
     ],
   },
   {
-    name: "Sunny",
+    name: "Rufus",
     species: "Frenchie",
     bio: "We get to build a PC?! Let’s go!",
     bg: "#ffdf88",
@@ -2183,7 +2136,7 @@ const pets = [
     ],
   },
   {
-    name: "Pip",
+    name: "Rufus",
     species: "Chameleon",
     bio: "Um… I’m great at blending in.",
     bg: "#87e4c3",
@@ -2212,52 +2165,7 @@ function portrait(id) {
         '"/>',
     );
   }
-  const dark = "#292038",
-    white = "#fff2d6",
-    rose = "#ff8396",
-    base = ["#ed803e", "#edb469", "#82ca61"][id];
-  if (id === 2) {
-    px(dark, 4, 12, 24, 12);
-    px(dark, 7, 8, 18, 18);
-    px(base, 5, 13, 22, 10);
-    px(base, 8, 9, 16, 16);
-    for (let i = 0; i < 3; i++) px("#479b61", 12 + i * 3, 7 - i, 2, 6);
-    for (const x of [4, 19]) {
-      px(dark, x, 10, 10, 10);
-      px("#d4ec72", x + 1, 11, 8, 8);
-      px(dark, x + 3, 13, 4, 5);
-      px(white, x + 3, 13, 2, 2);
-    }
-    px("#306044", 12, 22, 8, 1);
-    px(rose, 7, 20, 3, 1);
-    px(rose, 22, 20, 3, 1);
-  } else {
-    for (const x of [6, 20]) {
-      px(dark, x, 4, 6, 12);
-      px(dark, x - 1, 6, 8, 8);
-      px(base, x, 6, 6, 9);
-      px(rose, x + 1, 7, 4, 6);
-    }
-    px(dark, 4, 13, 24, 10);
-    px(dark, 6, 10, 20, 15);
-    px(dark, 9, 23, 14, 4);
-    px(base, 5, 14, 22, 8);
-    px(base, 7, 11, 18, 13);
-    px(white, 10, 21, 12, 5);
-    if (id === 0) {
-      for (const x of [11, 15, 19]) px("#b75630", x, 11, 2, 3);
-      for (const x of [6, 23]) px("#b75630", x, 20, 3, 1);
-    } else px(white, 15, 11, 2, 9);
-    for (const x of [9, 20]) {
-      px(dark, x, 16, 3, 4);
-      px(white, x, 16, 1, 1);
-    }
-    px(white, 11, 20, 10, 4);
-    px(id === 1 ? dark : rose, 14, 20, 4, 2);
-    px(dark, 15, 22, 2, 1);
-    px(dark, 13, 23, 6, 1);
-    if (id === 1) px(rose, 16, 24, 3, 3);
-  }
+  drawPet(id, px);
   return (
     '<svg aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges" style="background:' +
     pets[id].bg +
@@ -2348,6 +2256,7 @@ avatar.onclick = () => {
 };
 function begin(id) {
   pet = id;
+  changePortrait(makePrint("rufus", id));
   bed.visible = id === 0;
   slippers.visible = id !== 1;
   ship.visible = pupBed.visible = id === 1;
@@ -2395,6 +2304,10 @@ function workshopTip(s) {
       ] + " Click the monitor to investigate.",
     );
   if (s.easterEgg) return say(s.info);
+  if (completedOn)
+    return say(
+      "You completed Byte Bench! Click a trophy for your report or Certificate to save a copy.",
+    );
   if (n === last)
     return say(
       "Click the monitor to " +
@@ -2569,6 +2482,7 @@ function show() {
       show();
     });
   if (reports.size) button(panel, "Clipboard", () => review());
+  if (completedOn) button(panel, "Certificate", viewCertificate);
   if (focus !== station)
     button(panel, "Test area", () => {
       clear();
@@ -2828,6 +2742,7 @@ function leaveMonitor() {
   show();
 }
 consoleView.querySelector("button").onclick = leaveMonitor;
+consoleView.querySelector("header").append(monitorAward);
 let trainingCue = "Click Start training when you’re ready.";
 window.addEventListener("message", (e) => {
   if (e.source !== trainingFrame.contentWindow || n !== last || !hasSession)
@@ -2847,6 +2762,15 @@ window.addEventListener("message", (e) => {
     Array.isArray(e.data.rows)
   ) {
     reports.set(e.data.level, e.data);
+    cups[e.data.level - 1].visible = true;
+    if (reports.size === awards.length && !completedOn) {
+      completedOn = new Date().toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+      monitorAward.hidden = false;
+    }
     clipboard.visible = true;
     leaveMonitor();
     focus = null;
@@ -2858,6 +2782,12 @@ window.addEventListener("message", (e) => {
   if (e.data?.type === "bench-replay") {
     examined.clear();
     reports.clear();
+    for (const cup of cups) cup.visible = false;
+    completedOn = trainee = nameField.value = "";
+    clearTimeout(previewTimer);
+    download.removeAttribute("href");
+    certificate.querySelector("div").replaceChildren();
+    monitorAward.hidden = true;
     bookmarks.clear();
     clipboard.visible = false;
     show();
@@ -2953,6 +2883,14 @@ r.domElement.onpointerup = (e) => {
     )
       continue;
     while (o) {
+      if (o.userData.openPrint) {
+        o.userData.openPrint();
+        return;
+      }
+      if (o.userData.level) {
+        review(o.userData.level);
+        return;
+      }
       if (o === tv) {
         tuneTV();
         return;
@@ -2960,8 +2898,8 @@ r.domElement.onpointerup = (e) => {
       if (o === pup || o === cami) {
         say(
           pet === 1
-            ? "Sunny here! Did somebody say walk?"
-            : "Pip here. I was hoping you wouldn’t spot me.",
+            ? "Rufus here! Did somebody say walk?"
+            : "Rufus here. I was hoping you wouldn’t spot me.",
         );
         return;
       }
@@ -3013,7 +2951,14 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") endInspection();
     return;
   }
-  if (!started || sheet.open || e.target === radio) return;
+  if (
+    !started ||
+    sheet.open ||
+    gallery.open ||
+    certificate.open ||
+    e.target === radio
+  )
+    return;
   const k = e.key.toLowerCase();
   if (inTraining) {
     if (k === "escape") leaveMonitor();
@@ -3189,6 +3134,8 @@ function fallback(canvas) {
       canvas.width,
       canvas.height,
       sky.material.uuid,
+      pet,
+      reports.size,
       starTick,
       filmTick,
       plume.visible ? plumeTime : 0,
@@ -3231,6 +3178,21 @@ function fallback(canvas) {
           color.clone().multiplyScalar(shade).getHex(),
           m,
         ]);
+      }
+      if (m.userData.paper) {
+        const { width, height } = m.geometry.parameters;
+        const x = width / 2,
+          y = height / 2;
+        face(
+          [
+            project(-x, -y, 0),
+            project(x, -y, 0),
+            project(x, y, 0),
+            project(-x, y, 0),
+          ],
+          1,
+        );
+        return;
       }
       if (m.geometry === cube) {
         for (let axis = 0; axis < 3; axis++)
@@ -3293,7 +3255,7 @@ function fallback(canvas) {
     const pixels = g.getImageData(0, 0, w, h),
       data = pixels.data,
       zbuf = new Float32Array(w * h).fill(Infinity);
-    function triangle(a, b, c, rgb, transparent) {
+    function triangle(a, b, c, rgb, transparent, paper, half) {
       const ux = b[0] - a[0],
         uy = b[1] - a[1],
         vx = c[0] - a[0],
@@ -3315,6 +3277,26 @@ function fallback(canvas) {
             i = y * w + x;
           if (depth >= zbuf[i]) continue;
           zbuf[i] = depth;
+          if (paper) {
+            // Map the two triangles of the poster to the same nearest-neighbor print.
+            const sx = Math.max(
+              0,
+              Math.min(
+                paper.width - 1,
+                Math.floor((half === 2 ? u + v : u) * paper.width),
+              ),
+            );
+            const sy = Math.max(
+              0,
+              Math.min(
+                paper.height - 1,
+                Math.floor((1 - (half === 2 ? v : u + v)) * paper.height),
+              ),
+            );
+            const src = (sy * paper.width + sx) * 4;
+            for (let k = 0; k < 3; k++) data[4 * i + k] = paper.data[src + k];
+            continue;
+          }
           for (let k = 0; k < 3; k++) {
             const ch = (rgb >> (16 - k * 8)) & 255;
             data[4 * i + k] = transparent
@@ -3332,6 +3314,8 @@ function fallback(canvas) {
           pts[i],
           color,
           m === glass || m.userData.clearPane,
+          m.userData.paper,
+          i,
         );
     }
     g.putImageData(pixels, 0, 0);

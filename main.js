@@ -3128,6 +3128,13 @@ if (
     clipboard.visible = true;
     return;
   }
+  // Open the requested assessment report
+if (e.data?.type === "bench-view-report") {
+    if (reports.has(e.data.level)) {
+        review(e.data.level);
+    }
+    return;
+}
   if (e.data?.type === "bench-replay") {
     heard.clear();
     examined.clear();

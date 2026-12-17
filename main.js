@@ -706,6 +706,8 @@ for (let i of [-1, 1]) {
   box(chair, mint, i * 0.84, 2.65, 1.1, 0.08, 1.91, 0.06);
 }
 const pythonBook = new T.Group();
+const routerBook = new T.Group();
+const bookSpines = new Map();
 function collectibles(g, y) {
   const skin = 0xffd5b7;
   for (let i = 0; i < 4; i++) {
@@ -835,18 +837,41 @@ function shelf(x, z, angle) {
     for (let j = 0; j < 10; j++) {
       const a = -1.8 + j * 0.4,
         h = 0.87 + ((j * 7 + k * 3) % 5) * 0.1;
-      const book = x < 0 && k === 3 && j === 5 ? pythonBook : g;
-      if (book === pythonBook) {
+      let book = g;
+      if (x < 0 && k === 3 && j === 5) book = pythonBook;
+      if (x > 0 && k === 1 && j === 7) book = routerBook;
+      if (book !== g) {
         g.add(book);
-        book.position.z = 0.14;
+        book.position.z = 0.25;
+        bookSpines.set(g, { book, emblem: new T.Vector3(a, y + 0.66, 1.08) });
+      }
+      if (book === pythonBook) {
         box(book, gold, a, y + 0.66, 1.08, 0.24, 0.22, 0.05);
         box(book, blue, a, y + 0.79, 1.09, 0.19, 0.14, 0.05);
+      } else if (book === routerBook) {
+        // A pocket-sized signal meter on the spine.
+        for (let bar = 0; bar < 3; bar++) {
+          const barHeight = 0.1 * (bar + 1);
+          box(
+            book,
+            gold,
+            a + (bar - 1) * 0.096,
+            y + 0.5 + barHeight / 2,
+            1.08,
+            0.066,
+            barHeight,
+            0.05,
+          );
+        }
       }
       box(
         book,
-        [0x47676b, 0x995542, 0xe1ba85, 0x324257, 0xbc814a, 0x694454, 0x39817d][
-          (j * 3 + k * 4 + (j % 3)) % 7
-        ],
+        book === routerBook
+          ? 0x167e87
+          : [
+              0x47676b, 0x995542, 0xe1ba85, 0x324257, 0xbc814a, 0x694454,
+              0x39817d,
+            ][(j * 3 + k * 4 + (j % 3)) % 7],
         a,
         y + 0.07 + h / 2,
         0.46,
@@ -1074,6 +1099,50 @@ for (let i of [-1, 1]) {
 box(cat, stripe, -1.44, 0.28, 0.26, 0.37, 0.46, 1.18);
 box(cat, fur, -0.93, 0.25, 0.78, 1.27, 0.41, 0.38);
 box(cat, cream, -0.16, 0.25, 0.78, 0.39, 0.41, 0.38);
+// Accept hits on the bedding or tank glass as well as the small pets.
+// Only the pet itself gets outlined. These discoveries never enter the build steps.
+const discoveries = new Map([
+  [
+    bed,
+    {
+      obj: cat,
+      name: coachNames[0],
+      info: "Prrrr… Rufus is dreaming about chasing the mouse.",
+    },
+  ],
+  [
+    pupBed,
+    {
+      obj: pup,
+      name: coachNames[1],
+      info: "Enzo heard “fetch the driver” and came back with a screwdriver.",
+    },
+  ],
+  [
+    terrarium,
+    {
+      obj: cami,
+      name: coachNames[2],
+      info: "Pascal is hiding in plain sight. He calls it incognito mode.",
+    },
+  ],
+  [
+    pythonBook,
+    {
+      obj: pythonBook,
+      name: "Python for Chumps",
+      info: "Chapter 1 • Why does my snake care about indentation?",
+    },
+  ],
+  [
+    routerBook,
+    {
+      obj: routerBook,
+      name: "How to Train Your Router",
+      info: "Chapter 1 • Sit. Stay. Stop dropping the connection.",
+    },
+  ],
+]);
 const tv = group(scene, -8.43, 8.29, 8.85);
 tv.rotation.y = pi / 2 + 0.36;
 box(tv, brown, 0, 1.23, 0, 3.05, 2.4, 1.86);
@@ -2119,7 +2188,7 @@ function button(where, label, fn, primary = false) {
   return el;
 }
 function clear() {
-  if (selected) selected.obj.position.y = base;
+  if (selected && !selected.easterEgg) selected.obj.position.y = base;
   tag.hidden = true;
   paint.clearRect(0, 0, halo.width, halo.height);
   selected = null;
@@ -2486,6 +2555,7 @@ const partTips = new Map([
   ],
 ]);
 function workshopTip(s) {
+  if (s.easterEgg) return say(s.info);
   const primary = panel.querySelector("button.primary");
   if (focus === tv && !selected && !plume.visible)
     return say(
@@ -2499,7 +2569,6 @@ function workshopTip(s) {
       ] + " Open the monitor to check the cooling system.",
     );
   }
-  if (s.easterEgg) return say(s.info);
   if (completedOn)
     return say(
       "You completed Byte Bench! Click a trophy for a report or Certificate to save a copy.",
@@ -2612,12 +2681,13 @@ function pick(s, locate = true) {
   show();
 }
 function show() {
-  const s = plume.visible
-    ? {
-        name: "Level 2 • Overheating",
-        info: "Smoke is coming from the PC vents. Click the monitor to investigate the cooling failure.",
-      }
-    : selected || steps[n];
+  const s =
+    plume.visible && !selected?.easterEgg
+      ? {
+          name: "Level 2 • Overheating",
+          info: "Smoke is coming from the PC vents. Click the monitor to investigate the cooling failure.",
+        }
+      : selected || steps[n];
   ui("span").textContent = " / " + n + " of " + last;
   ui("b").style.width = (100 * n) / last + "%";
   panel.innerHTML =
@@ -3080,6 +3150,18 @@ function ancestorsVisible(o) {
   }
   return true;
 }
+// At room zoom the spines are only a few pixels wide. Allow a small
+// tap margin on the same shelf, without selecting through furniture.
+function nearbyBook(hit) {
+  const spine = bookSpines.get(hit.object.parent);
+  if (!spine || hit.face?.normal.z < 0) return null;
+  const p = spine.book.localToWorld(spine.emblem.clone()).project(cam);
+  const distance = Math.hypot(
+    ((p.x - mouse.x) * viewW) / 2,
+    ((p.y - mouse.y) * viewH) / 2,
+  );
+  return distance <= 20 ? spine.book : null;
+}
 r.domElement.onpointerup = (e) => {
   const moved = drag?.moved;
   drag = null;
@@ -3112,6 +3194,7 @@ r.domElement.onpointerup = (e) => {
       (!powerSwitch.visible && powerSwitch.getObjectById(o.id))
     )
       continue;
+    o = nearbyBook(hit) ?? o;
     while (o) {
       if (o.userData.openPrint) {
         o.userData.openPrint();
@@ -3125,28 +3208,9 @@ r.domElement.onpointerup = (e) => {
         tuneTV();
         return;
       }
-      if (o === pup || o === cami) {
-        say(
-          pet === 1
-            ? coachNames[1] + " here! Did somebody say walk?"
-            : coachNames[2] + " here. I was hoping you wouldn’t spot me.",
-          true,
-        );
-        return;
-      }
-      if (o === cat || o === pythonBook) {
-        const kitty = o === cat;
-        pick(
-          {
-            obj: o,
-            easterEgg: true,
-            name: kitty ? coachNames[0] : "Python for Chumps",
-            info: kitty
-              ? "Prrrr… Rufus is dreaming about chasing the mouse."
-              : "Chapter 1 • Why does my snake care about indentation?",
-          },
-          false,
-        );
+      const discovery = discoveries.get(o);
+      if (discovery) {
+        pick({ ...discovery, easterEgg: true }, false);
         return;
       }
       if (o === clipboard && clipboard.visible) {
@@ -3256,11 +3320,10 @@ r.setAnimationLoop((ms) => {
   const dx = +keys.has("d") - keys.has("a"),
     dz = +keys.has("s") - keys.has("w");
   if (dx || dz) movePan(dx, dz, dt * span * 0.65);
-  if (selected) {
+  if (selected && !selected.easterEgg) {
     selected.obj.position.y =
       base +
-      (selected.easterEgg ||
-      selected.obj === tv ||
+      (selected.obj === tv ||
       selected.power ||
       (selected.obj === tower && n >= testStart)
         ? 0

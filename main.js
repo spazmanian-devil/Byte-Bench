@@ -1820,9 +1820,44 @@ const cups = awards.map((title, i) => {
     box(cup, shine, side * 0.51, 0.744, 0, 0.068, 0.248, 0.077);
     box(cup, finish, side * 0.38, 0.622, 0, 0.321, 0.066, 0.077);
   }
+  // Identify the trophy components that can change color
+  cup.traverse((part) => {
+    if (!part.isMesh) return;
+
+    if (part.material === materials.get(finish)) {
+        part.userData.trophyColor = "finish";
+    } else if (part.material === materials.get(shine)) {
+        part.userData.trophyColor = "shine";
+    }
+});
   cup.scale.setScalar(0.91 + i * 0.085);
   return cup;
 });
+// Update the physical trophy based on assessment performance
+function updateTrophyColor(level, achievement) {
+
+    // Select the appropriate metal color
+    const index =
+        achievement === "Gold Trophy" ? 2 :
+        achievement === "Silver Trophy" ? 1 :
+        achievement === "Bronze Trophy" ? 0 :
+        level - 1;
+
+    const finish = [0xd18456, 0xbad4e3, 0xffc04a][index];
+    const shine = [0xffc696, 0xf0f7ff, 0xffed99][index];
+
+    // Locate the trophy for the completed level
+    const cup = cups[level - 1];
+
+    // Update only the identified trophy components
+    cup.traverse((part) => {
+        if (part.userData.trophyColor === "finish") {
+            part.material = materials.get(finish);
+        } else if (part.userData.trophyColor === "shine") {
+            part.material = materials.get(shine);
+        }
+    });
+}
 let completedOn = "",
   trainee = "";
 const certificate = document.createElement("dialog");
@@ -1870,10 +1905,17 @@ function showPrize(level) {
     const prize = document.createElement("div");
     prize.className = "prize";
 
+    // Select the trophy color based on assessment performance
+    const trophyIndex =
+    achievement === "Gold Trophy" ? 2 :
+    achievement === "Silver Trophy" ? 1 :
+    achievement === "Bronze Trophy" ? 0 :
+    level - 1;
+
     // Display a trophy or participation ribbon
     const cup = passed
-        ? cupImage(level - 1)
-        : document.createElement("span");
+    ? cupImage(trophyIndex)
+    : document.createElement("span");
 
     if (!passed) {
         cup.textContent = "🎗️";
@@ -3110,6 +3152,10 @@ reports.set(e.data.level, e.data);
 // Award a trophy only if the player passed
 const passed = e.data.passed !== false;
 cups[e.data.level - 1].visible = passed;
+    // Update the trophy color if the player passed
+if (passed) {
+    updateTrophyColor(e.data.level, e.data.award);
+}
     // Verify that all levels have been passed
 if (
     reports.size === awards.length &&

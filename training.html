@@ -896,6 +896,9 @@
                     <div class="btn-group">
                         <button class="btn" id="overlayBtn">Start training</button>
                         <button class="btn btn-secondary" id="introGuideBtn">Study &amp; review</button>
+                        <button class="btn btn-secondary" id="assessmentReportBtn" style="display: none;">
+                            View Assessment Report
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1214,6 +1217,15 @@ function publishReport(level) {
         const overlayDesc = document.getElementById('overlayDesc');
         const overlayBtn = document.getElementById('overlayBtn');
         const introGuideBtn = document.getElementById('introGuideBtn');
+        // Connect the assessment report button to JavaScript
+        const assessmentReportBtn = document.getElementById('assessmentReportBtn');
+        // Request the assessment report from the workshop
+        assessmentReportBtn.addEventListener('click', () => {
+            window.parent.postMessage({
+            type: 'bench-view-report',
+            level: 1
+        }, '*');
+});
         const quizOverlay = document.getElementById('quizOverlay');
         const quizTitle = document.getElementById('quizTitle');
         const quizQuestion = document.getElementById('quizQuestion');
@@ -2220,6 +2232,9 @@ if (!results.passed) {
 }
  // Publish the report regardless of passing status
 publishReport(1);
+    
+// Display the assessment report button
+assessmentReportBtn.style.display = 'block';
 }
 
         // GOLD POP-UP #2: After completing Level 2 (Mission 1 & Mission 2)
@@ -2480,10 +2495,14 @@ publishReport(1);
             if (campaignStage === 'level3Complete') { replayCampaign(); return; }
             // Restart the exam if the player did not pass
             if (campaignStage === 'level1Retry') {
+                assessmentReportBtn.style.display = 'none';
                 retryLevel1Exam();
                 return;
             }
+
+            // Advance to Level 2 if the player passed
             if (campaignStage === 'level1Complete') {
+                assessmentReportBtn.style.display = 'none';
                 startLevel2();
                 return;
             }

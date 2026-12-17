@@ -1032,9 +1032,25 @@
             if(level===3 && section.startsWith('MISSION')) section=section.startsWith('MISSION 1')?'First boot':'System security';
             attempts[level-1].push({section,topic,question,choice,expected,correct});
         }
-        function publishReport(level) {
-            window.parent.postMessage({type:'bench-report',level,rows:attempts[level-1],score:gameState.score}, '*');
-        }
+        // Send assessment results to the workshop
+function publishReport(level) {
+
+    // Retrieve Level 1 assessment results
+    const results = level === 1
+        ? getLevel1Results()
+        : null;
+
+    // Send the report and achievement information
+    window.parent.postMessage({
+        type: 'bench-report',
+        level: level,
+        rows: attempts[level - 1],
+        score: gameState.score,
+        percentage: results ? results.percentage : null,
+        passed: results ? results.passed : true,
+        award: results ? results.award : null
+    }, '*');
+}
         let campaignStage = 'level1';
         let pendingRoundBriefing = false;
 
@@ -2100,18 +2116,111 @@ function showCorrectAnswerReview(quiz, points, continueAssessment) {
         }
 
         // GOLD POP-UP #1: After completing the 13-part final quiz at the end of Level 1
-        function showVictoryModal() {
-            campaignStage = 'level1Complete';
-            gameState.isPlaying = false;
-            gameState.isPaused = false;
-            showGoldCongrats(
-                "CONGRATULATIONS! LEVEL 1 COMPLETE",
-                `All 13 hardware and setup activities completed, and you finished the 13-part final exam! Score: ${gameState.score} PTS. Next assignment: protect the computer you built.`,
-                "BEGIN LEVEL 2",
-                true
-            );
-            publishReport(1);
-        }
+        // Calculate the player's final exam results
+function getLevel1Results() {
+
+    // Include only final exam questions
+    const answers = attempts[0].filter(
+        answer => answer.section === 'Final exam'
+    );
+
+    // Count correct and incorrect answers
+    const total = answers.length;
+    const correct = answers.filter(
+        answer => answer.correct
+    ).length;
+    const incorrect = total - correct;
+
+    // Calculate the assessment percentage
+    const percentage = total > 0
+        ? (correct / total) * 100
+        : 0;
+
+    // Determine the achievement earned
+    let award = 'Completion Ribbon';
+
+    if (percentage >= 90) {
+        award = 'Gold Trophy';
+    } else if (percentage >= 80) {
+        award = 'Silver Trophy';
+    } else if (percentage >= 70) {
+        award = 'Bronze Trophy';
+    }
+
+    // Return the assessment results
+    return {
+        total,
+        correct,
+        incorrect,
+        percentage,
+        award,
+        passed: percentage >= 70
+    };
+}
+        // Allow the player to retry the Level 1 final exam
+function retryLevel1Exam() {
+
+    // Remove points earned during the previous exam
+    const previousResults = getLevel1Results();
+    gameState.score -= previousResults.correct * 150;
+    scoreVal.textContent = gameState.score;
+
+    // Remove previous exam answers from current results
+    attempts[0] = attempts[0].filter(
+        answer => answer.section !== 'Final exam'
+    );
+
+    // Reset the exam progress
+    gameState.finalTestIndex = 0;
+    campaignStage = 'level1';
+
+    // Randomize the exam questions again
+    gameState.examQuestions = shuffleItems(
+        gameState.examQuestions
+    );
+
+    // Close the completion screen
+    mainOverlay.classList.remove('active');
+    clearCongratsStyle();
+
+    // Restart the final exam
+    triggerFinalTestStep();
+}
+        // Display Level 1 assessment results
+function showVictoryModal() {
+
+    // Retrieve the player's exam results
+    const results = getLevel1Results();
+
+    // Determine whether the player passed or needs to retry
+    campaignStage = results.passed
+    ? 'level1Complete'
+    : 'level1Retry';
+    gameState.isPlaying = false;
+    gameState.isPaused = false;
+
+    // Display the assessment summary
+    showGoldCongrats(
+        results.passed
+    ? "CONGRATULATIONS! LEVEL 1 PASSED"
+    : "LEVEL 1 COMPLETE - REVIEW & RETRY",
+        `Final Exam: ${results.percentage.toFixed(1)}% |
+        Correct: ${results.correct}/${results.total} |
+        Incorrect: ${results.incorrect} |
+        Achievement: ${results.award} |
+        Total Points: ${gameState.score}`,
+        results.passed
+    ? "BEGIN LEVEL 2"
+    : "RETRY FINAL EXAM",
+        true
+    );
+    // Remove the gold trophy styling if the player did not pass
+if (!results.passed) {
+    clearCongratsStyle();
+}
+ // Publish the report regardless of passing status
+publishReport(1);
+}
 
         // GOLD POP-UP #2: After completing Level 2 (Mission 1 & Mission 2)
         function showLevel2Congrats() {
@@ -2369,6 +2478,11 @@ function showCorrectAnswerReview(quiz, points, continueAssessment) {
             if (campaignStage === 'level3Mission1Complete') { startLevel3Mission(1); return; }
             if (campaignStage === 'level3Mission2Complete') { startLevel3Assessment(); return; }
             if (campaignStage === 'level3Complete') { replayCampaign(); return; }
+            // Restart the exam if the player did not pass
+            if (campaignStage === 'level1Retry') {
+                retryLevel1Exam();
+                return;
+            }
             if (campaignStage === 'level1Complete') {
                 startLevel2();
                 return;

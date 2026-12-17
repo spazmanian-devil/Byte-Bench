@@ -2288,7 +2288,14 @@ function titleScreen() {
     '<div class="splash"><div class="eyebrow">✦ &nbsp; PC BUILDING SIMULATOR</div><h1 aria-label="Byte Bench">' +
     wordmark() +
     '</h1><p>Build a PC. Solve the fault.<br>Secure your system.</p><button id="play">▶ &nbsp; PLAY</button>' +
-    '<p class="creator-credit">Created by Legion of Defense</p></div>';
+    '<div class="creator-credit">' +
+    '<div class="lod-shield" aria-hidden="true">L</div>' +
+    '<div class="lod-text">' +
+        '<span class="lod-label">DEVELOPED BY</span>' +
+        '<span class="lod-name">LEGION OF DEFENSE</span>' +
+        '<span class="lod-motto">BUILD. LEARN. DEFEND.</span>' +
+    '</div>' +
+'</div></div>';
   start.querySelector("#play").onclick = () => {
     start.className = "choosing";
     start.innerHTML =

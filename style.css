@@ -328,7 +328,8 @@
 
 #intro .creator-credit {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 14px;
   margin-top: 35px;
   animation: lod-reveal 1.5s ease-out;

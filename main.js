@@ -2287,7 +2287,8 @@ function titleScreen() {
   start.innerHTML =
     '<div class="splash"><div class="eyebrow">✦ &nbsp; PC BUILDING SIMULATOR</div><h1 aria-label="Byte Bench">' +
     wordmark() +
-    '</h1><p>Build a PC. Solve the fault.<br>Secure your system.</p><button id="play">▶ &nbsp; PLAY</button></div>';
+    '</h1><p>Build a PC. Solve the fault.<br>Secure your system.</p><button id="play">▶ &nbsp; PLAY</button>' +
+    '<p class="creator-credit">Created by Legion of Defense</p></div>';
   start.querySelector("#play").onclick = () => {
     start.className = "choosing";
     start.innerHTML =

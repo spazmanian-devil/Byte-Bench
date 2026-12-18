@@ -117,31 +117,79 @@ The Parts of a Computer companion guide provides supplementary learning material
 
 The companion guide is maintained separately from the core game to support future content revisions and instructional use.
 
+
 ## Canadian Career Pathways
 
 ### You Finished School. Now What?
 
 Byte-Bench introduces foundational competencies that can support further exploration of information technology and cybersecurity careers in Canada.
 
-The following pathways illustrate potential connections between the game's learning activities and professional development opportunities.
+The following pathways connect the game's learning activities with potential career opportunities, professional development and continued technical education.
 
-| Career Pathway | Foundational Skills | Potential Further Learning |
-| --- | --- | --- |
-| IT Support / Hardware Technician | Hardware identification, assembly and troubleshooting | CompTIA A+ |
-| Network Support | Connectivity and network troubleshooting | CompTIA Network+ or Cisco CCNA |
-| Systems Administration | System configuration and verification | Linux or Microsoft credentials |
-| Cybersecurity / SOC Analyst | Security awareness and incident evaluation | CompTIA Security+ and practical security training |
-| Incident Response | Diagnostic reasoning and response selection | Further security training and relevant experience |
+### From Gameplay to Career Readiness
+
+| Career Pathway | Byte-Bench Training | Foundational Skills | Potential Further Learning |
+| --- | --- | --- | --- |
+| IT Support / Hardware Technician | Levels 1 and 2 | Hardware identification, assembly, troubleshooting and user support | CompTIA A+ |
+| Network Support | Levels 1 and 2 | Connectivity, network fundamentals and troubleshooting | CompTIA Network+ or Cisco CCNA |
+| Systems Administration | Levels 1 and 2 | System configuration, verification and diagnostic reasoning | Linux or Microsoft credentials |
+| Cybersecurity / SOC Analyst | Level 3 | Security awareness, incident evaluation and defensive security | CompTIA Security+ or ISC2 Certified in Cybersecurity (CC) |
+| Incident Response | Level 3 | Diagnostic reasoning, incident analysis and response selection | Further security training and relevant practical experience |
+
+### Canadian Occupational Classifications
+
+Canada's National Occupational Classification (NOC) provides a standardized framework for researching occupations, employment requirements and career opportunities.
+
+| Occupational Group | NOC Code |
+| --- | --- |
+| User Support Technicians | 22221 |
+| Computer Network and Web Technicians | 22220 |
+| Cybersecurity Specialists | 21220 |
+
+Occupational classifications depend on actual job responsibilities rather than job titles alone.
+
+### Unlock Your Future: Career Readiness Roadmap
+
+1. **Explore:** Research Canadian occupations, employment requirements and local labour market conditions.
+2. **Develop:** Strengthen hardware, networking, operating system and cybersecurity fundamentals.
+3. **Practise:** Complete practical labs, simulations and troubleshooting exercises.
+4. **Document:** Build a professional portfolio containing project summaries, technical documentation and evidence of practical skills.
+5. **Prepare:** Develop a targeted résumé, practise technical interviews and prepare examples using the Situation, Task, Action and Result (STAR) method.
+6. **Connect:** Participate in professional communities, mentorship opportunities and employment events.
+7. **Apply:** Explore internships, junior technical positions and other opportunities aligned with your education and experience.
 
 ### Canadian Career Exploration Resources
 
 - Government of Canada Job Bank: https://www.jobbank.gc.ca/
 - Alberta ALIS: https://alis.alberta.ca/
 - Canadian Centre for Cyber Security: https://www.cyber.gc.ca/en
+- Canadian Cyber Security Career Guide: https://www.cyber.gc.ca/en/guidance/cyber-security-career-guide
 
-These resources support occupational research, career planning and professional development.
+### Edmonton and Alberta Employment Resources
+
+- Edmonton Region Help Desk Technician Profile: https://www.jobbank.gc.ca/marketreport/summary-occupation/3761/geo25349
+- Edmonton Region Computer Network Technician Profile: https://www.jobbank.gc.ca/marketreport/summary-occupation/24514/geo25349
+- Alberta Employment Services: https://www.alberta.ca/employment-services
+- Alberta Employment and Training Services Directory: https://www.alberta.ca/employment-and-training-services-directory
+- Alberta Career Services: https://alis.alberta.ca/inspire-and-motivate/career-services/
+
+### No-Cost Learning and Professional Development
+
+Explore available government-funded training, career coaching, employment preparation and technical education opportunities.
+
+- NPower Canada IT Professional Program: https://npowercanada.ca/it-professional-program/
+- Alberta Training and Employment Services: https://www.alberta.ca/training-and-employment-services
+- Centre4Work Career and Employment Resource Centres: https://www.lifemarkvocational.ca/programs-services/centre4work-resource-centres
+
+Program eligibility, availability and admission requirements vary.
+
+### Professional Development Considerations
+
+The certifications identified above are potential professional development options, not mandatory Canadian occupational requirements. Learners should verify current examination requirements, fees, eligibility and employer expectations before pursuing a credential.
 
 Completion of Byte-Bench does not constitute professional certification, accreditation or qualification for employment. Occupational requirements vary by employer, location, experience and education.
+
+Byte-Bench is a starting point for continued learning, practical experience and professional growth.
 
 ## Technology Stack
 

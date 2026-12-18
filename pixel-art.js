@@ -350,7 +350,7 @@ export function cupImage(i) {
   ]);
   return ctx.canvas;
 }
-export function makeCertificate(name, date, id, species) {
+export function makeCertificate(name, date, id, species, earnedTrophies = []) {
   const ctx = surface(1800, 1260),
     r = drawRect(ctx);
   const text = (
@@ -391,11 +391,27 @@ export function makeCertificate(name, date, id, species) {
   text(name || "Well done, builder!", 432, 82, night, "sans-serif");
   text("You completed Byte Bench!", 543, 65, teal, "sans-serif");
   text("All three training levels completed", 621, 37);
-  awards.forEach((title, i) => {
+  // Display the actual trophies earned by the player
+awards.forEach((title, i) => {
     const x = 454 + i * 446;
-    ctx.drawImage(cupImage(i), x - 96, 664, 192, 192);
+
+    // Match the earned achievement to its trophy color
+    const trophyColors = {
+        "Bronze Trophy": 0,
+        "Silver Trophy": 1,
+        "Gold Trophy": 2
+    };
+
+    const trophyIndex = trophyColors[earnedTrophies[i]];
+
+    // Draw the earned trophy
+    if (trophyIndex !== undefined) {
+        ctx.drawImage(cupImage(trophyIndex), x - 96, 664, 192, 192);
+    }
+
+    // Preserve the original achievement title
     text(title, 904, 34, night, "monospace", x, 408);
-  });
+});
   r("#d39d56", 200, 964, 1400, 4);
   drawPet(id, (c, x, y, w, h) => r(c, 216 + x * 5, 980 + y * 5, w * 5, h * 5));
   ctx.textAlign = "left";

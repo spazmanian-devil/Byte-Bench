@@ -1109,6 +1109,11 @@ function publishReport(level) {
         level: level,
         rows: attempts[level - 1],
         score: gameState.score,
+        // Include the graded assessment totals
+        total: results ? results.total : null,
+        correct: results ? results.correct : null,
+        incorrect: results ? results.incorrect : null,  
+        
         percentage: results ? results.percentage : null,
         passed: results ? results.passed : true,
         award: results ? results.award : null

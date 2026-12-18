@@ -2092,6 +2092,10 @@ function finishLevel3Assessment() {
           gameState.score = 0;
           gameState.finalTestIndex = 0;
           scoreVal.textContent = '0';
+            
+          // Hide the assessment report button when restarting
+          assessmentReportBtn.style.display = 'none'; 
+            
           showRoundBriefing();
         }
 

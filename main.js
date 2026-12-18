@@ -1873,7 +1873,19 @@ let previewTimer;
 function updateCertificate() {
   clearTimeout(previewTimer);
   trainee = nameField.value.trim();
-  const image = makeCertificate(trainee, completedOn, pet, pets[pet].species);
+  // Retrieve the actual trophies earned in all three levels
+const earnedTrophies = [1, 2, 3].map(
+    level => reports.get(level)?.award
+);
+
+// Generate the certificate using the earned trophies
+const image = makeCertificate(
+    trainee,
+    completedOn,
+    pet,
+    pets[pet].species,
+    earnedTrophies
+);
   certificate.querySelector("div").replaceChildren(image);
   download.href = image.toDataURL("image/png");
 }

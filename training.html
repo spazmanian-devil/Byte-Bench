@@ -1095,11 +1095,13 @@
 function publishReport(level) {
 
    // Retrieve assessment results for the appropriate level
-const results = level === 1
-    ? getLevel1Results()
-    : level === 2
-        ? getLevel2Results()
-        : null;
+    const results = level === 1
+        ? getLevel1Results()
+        : level === 2
+            ? getLevel2Results()
+            : level === 3
+                ? getLevel3Results()
+                : null;
 
     // Send the report and achievement information
     window.parent.postMessage({
@@ -1284,7 +1286,11 @@ const results = level === 1
         assessmentReportBtn.addEventListener('click', () => {
             window.parent.postMessage({
             type: 'bench-view-report',
-            level: campaignStage.startsWith('level2') ? 2 : 1
+            level: campaignStage.startsWith('level3')
+                ? 3
+                : campaignStage.startsWith('level2')
+                ? 2
+                : 1
         }, '*');
 });
         const quizOverlay = document.getElementById('quizOverlay');
@@ -1319,8 +1325,12 @@ function clearCongratsStyle() {
             overlayDesc.textContent = descText;
             overlayBtn.textContent = buttonText;
             introGuideBtn.style.display = showGuide ? 'block' : 'none';
+
+            
             // Play the appropriate sound based on assessment results
-            if (campaignStage === 'level1Retry' || campaignStage === 'level2Retry') {
+            if (campaignStage === 'level1Retry' ||
+                campaignStage === 'level2Retry' ||
+                campaignStage === 'level3Retry') {
                 playSound('click');
             } else {
                 playSound('victory');
@@ -1859,6 +1869,27 @@ function clearCongratsStyle() {
 
         let level3ExamIndex = 0;
         let level3ExamQuestions = [];
+
+// Allow the player to retry the Level 3 final assessment
+function retryLevel3Assessment() {
+
+    // Remove points earned during the previous assessment
+    gameState.score -= level3ExamQuestions.length * 150;
+    scoreVal.textContent = gameState.score;
+
+    // Remove previous final assessment answers
+    // Preserve the results from both Level 3 missions
+    attempts[2] = attempts[2].filter(
+        answer => answer.section !== 'Final assessment'
+    );
+
+    // Hide the assessment report button
+    assessmentReportBtn.style.display = 'none';
+
+    // Restart the final assessment
+    startLevel3Assessment();
+}
+        
         function startLevel3Assessment() {
           document.getElementById("level3Progress")?.remove();
           clearCongratsStyle();
@@ -1868,6 +1899,7 @@ function clearCongratsStyle() {
           level3ExamQuestions = shuffleItems(LEVEL3_FINAL_TEST);
           showLevel3AssessmentStep();
         }
+        
         function showLevel3AssessmentStep() {
           if (level3ExamIndex >= level3ExamQuestions.length) {
             finishLevel3Assessment();
@@ -1915,19 +1947,60 @@ function clearCongratsStyle() {
           });
         }
 
-        // GOLD POP-UP #3: After the final question at the end of Level 3
-        function finishLevel3Assessment() {
-          if (campaignStage !== "level3Assessment") return;
-          campaignStage = "level3Complete";
-          quizOverlay.classList.remove("active");
-          showGoldCongrats(
-            "CONGRATULATIONS! LEVEL 3 COMPLETE",
-            "You completed every mission and answered the final assessment question! Final score: " + gameState.score + " PTS.",
-            "REPLAY CAMPAIGN",
-            true
-          );
-            publishReport(3);
-        }
+// Display Level 3 assessment results and achievement
+function finishLevel3Assessment() {
+
+    // Prevent the assessment from completing more than once
+    if (campaignStage !== 'level3Assessment') return;
+
+    // Retrieve Level 3 assessment results
+    const results = getLevel3Results();
+
+    // Determine whether the player passed
+    campaignStage = results.passed
+        ? 'level3Complete'
+        : 'level3Retry';
+
+    quizOverlay.classList.remove('active');
+
+    // Display the assessment summary
+    showGoldCongrats(
+        results.passed
+            ? "CONGRATULATIONS! LEVEL 3 PASSED"
+            : "LEVEL 3 - REVIEW & RETRY",
+        `Assessment: ${results.percentage.toFixed(1)}% |
+        Correct: ${results.correct}/${results.total} |
+        Incorrect: ${results.incorrect} |
+        Achievement: ${results.award} |
+        Total Points: ${gameState.score}`,
+        results.passed
+            ? "REPLAY CAMPAIGN"
+            : "RETRY FINAL ASSESSMENT",
+        true
+    );
+
+    // Apply achievement styling
+    if (results.award === 'Silver Trophy') {
+        mainOverlay.classList.add('achievement-silver');
+
+    } else if (results.award === 'Bronze Trophy') {
+        mainOverlay.classList.add('achievement-bronze');
+
+    } else if (results.award === 'Perseverance Ribbon') {
+        mainOverlay.classList.add('achievement-ribbon');
+
+        // Replace the trophy icon with a ribbon
+        mainOverlay.querySelector('.trophy-badge').textContent = '🎗️';
+    }
+
+    // Publish the report regardless of passing status
+    publishReport(3);
+
+    // Display the assessment report button
+    assessmentReportBtn.style.display = 'block';
+
+    overlayBtn.focus();
+}
 
         let level3Paused = false;
         function setLevel3Dashboard(enabled) {
@@ -2303,6 +2376,60 @@ function getLevel2Results() {
         passed: percentage >= 70
     };
 }
+
+     // Calculate Level 3 final assessment results
+function getLevel3Results() {
+
+    // Store only the first attempt at each final assessment question
+    const firstAttempts = new Map();
+
+    attempts[2].forEach(answer => {
+
+        if (answer.section !== 'Final assessment') return;
+
+        const key = answer.question;
+
+        if (!firstAttempts.has(key)) {
+            firstAttempts.set(key, answer);
+        }
+    });
+
+    // Retrieve the first attempts
+    const answers = Array.from(firstAttempts.values());
+
+    // Count correct and incorrect answers
+    const total = answers.length;
+    const correct = answers.filter(
+        answer => answer.correct
+    ).length;
+    const incorrect = total - correct;
+
+    // Calculate the assessment percentage
+    const percentage = total > 0
+        ? (correct / total) * 100
+        : 0;
+
+    // Determine the achievement earned
+    let award = 'Perseverance Ribbon';
+
+    if (percentage >= 90) {
+        award = 'Gold Trophy';
+    } else if (percentage >= 80) {
+        award = 'Silver Trophy';
+    } else if (percentage >= 70) {
+        award = 'Bronze Trophy';
+    }
+
+    // Return the assessment results
+    return {
+        total,
+        correct,
+        incorrect,
+        percentage,
+        award,
+        passed: percentage >= 70
+    };
+}   
         // Allow the player to retry the Level 1 final exam
 function retryLevel1Exam() {
 
@@ -2712,6 +2839,13 @@ function retryLevel2() {
             if (campaignStage === 'level3Mission1Complete') { startLevel3Mission(1); return; }
             if (campaignStage === 'level3Mission2Complete') { startLevel3Assessment(); return; }
             if (campaignStage === 'level3Complete') { replayCampaign(); return; }
+
+            // Restart the Level 3 assessment if the player did not pass
+            if (campaignStage === 'level3Retry') {
+                assessmentReportBtn.style.display = 'none';
+                retryLevel3Assessment();
+                return;
+}
             // Restart the exam if the player did not pass
             if (campaignStage === 'level1Retry') {
                 assessmentReportBtn.style.display = 'none';

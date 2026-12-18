@@ -2035,14 +2035,37 @@ function review(
   const rows = section
     ? data.rows.filter((row) => row.section === section)
     : order.flatMap((name) => data.rows.filter((row) => row.section === name));
-  const count = rows.filter((row) => row.correct).length;
-  sheet.querySelector("p").textContent =
-    count +
-    " correct · " +
-    (rows.length - count) +
-    " incorrect · " +
-    data.score +
-    " total points";
+  // Count all recorded attempts in the selected category
+const count = rows.filter((row) => row.correct).length;
+
+// Locate the report summary
+const summary = sheet.querySelector("p");
+
+// Display the graded assessment results
+const assessment = document.createElement("span");
+assessment.style.display = "block";
+assessment.style.fontWeight = "bold";
+
+assessment.textContent = data.total != null
+    ? `Assessment: ${data.correct}/${data.total} correct · ${data.incorrect} incorrect`
+    : "Assessment results unavailable";
+
+// Display the learning activity, including retries
+const activity = document.createElement("span");
+activity.style.display = "block";
+activity.style.marginTop = "5px";
+
+activity.textContent =
+    `All attempts: ${count} correct · ${rows.length - count} incorrect`;
+
+// Display the cumulative game score
+const points = document.createElement("span");
+points.style.display = "block";
+points.style.marginTop = "5px";
+points.textContent = `${data.score} total points`;
+
+// Combine the three summaries
+summary.replaceChildren(assessment, activity, points);
   const list = sheet.querySelector("ol");
   rows.forEach((row, i) => {
     if (missed && row.correct) return;

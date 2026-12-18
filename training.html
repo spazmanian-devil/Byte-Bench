@@ -370,7 +370,7 @@
         rgba(7, 13, 17, 0.96) 72%);
 }
 
-/* Completion ribbon achievement */
+/* Perseverance Ribbon achievement */
 .overlay.congrats-gold.achievement-ribbon {
     --gold: #7edcf2;
     --gold-bright: #b5efff;
@@ -1094,9 +1094,11 @@
         // Send assessment results to the workshop
 function publishReport(level) {
 
-    // Retrieve Level 1 assessment results
-    const results = level === 1
-        ? getLevel1Results()
+   // Retrieve assessment results for the appropriate level
+const results = level === 1
+    ? getLevel1Results()
+    : level === 2
+        ? getLevel2Results()
         : null;
 
     // Send the report and achievement information
@@ -1112,6 +1114,9 @@ function publishReport(level) {
 }
         let campaignStage = 'level1';
         let pendingRoundBriefing = false;
+
+        // Store the player's score before starting Level 2
+        let level2StartingScore = 0;
 
         // Byte Bench keeps this session mounted when the player leaves the monitor.
         let workshopPaused = false;
@@ -1279,7 +1284,7 @@ function publishReport(level) {
         assessmentReportBtn.addEventListener('click', () => {
             window.parent.postMessage({
             type: 'bench-view-report',
-            level: 1
+            level: campaignStage.startsWith('level2') ? 2 : 1
         }, '*');
 });
         const quizOverlay = document.getElementById('quizOverlay');
@@ -1315,7 +1320,7 @@ function clearCongratsStyle() {
             overlayBtn.textContent = buttonText;
             introGuideBtn.style.display = showGuide ? 'block' : 'none';
             // Play the appropriate sound based on assessment results
-            if (campaignStage === 'level1Retry') {
+            if (campaignStage === 'level1Retry' || campaignStage === 'level2Retry') {
                 playSound('click');
             } else {
                 playSound('victory');
@@ -2223,7 +2228,62 @@ function getLevel1Results() {
         : 0;
 
     // Determine the achievement earned
-    let award = 'Completion Ribbon';
+    let award = 'Perseverance Ribbon';
+
+    if (percentage >= 90) {
+        award = 'Gold Trophy';
+    } else if (percentage >= 80) {
+        award = 'Silver Trophy';
+    } else if (percentage >= 70) {
+        award = 'Bronze Trophy';
+    }
+
+    // Return the assessment results
+    return {
+        total,
+        correct,
+        incorrect,
+        percentage,
+        award,
+        passed: percentage >= 70
+    };
+}
+
+        // Calculate Level 2 assessment results
+function getLevel2Results() {
+
+    // Store only the first attempt at each question
+    const firstAttempts = new Map();
+
+    attempts[1].forEach(answer => {
+        const key = JSON.stringify([
+            answer.section,
+            answer.topic,
+            answer.question
+        ]);
+
+        if (!firstAttempts.has(key)) {
+            firstAttempts.set(key, answer);
+        }
+    });
+
+    // Retrieve the first attempts from both missions
+    const answers = Array.from(firstAttempts.values());
+
+    // Count correct and incorrect answers
+    const total = answers.length;
+    const correct = answers.filter(
+        answer => answer.correct
+    ).length;
+    const incorrect = total - correct;
+
+    // Calculate the assessment percentage
+    const percentage = total > 0
+        ? (correct / total) * 100
+        : 0;
+
+    // Determine the achievement earned
+    let award = 'Perseverance Ribbon';
 
     if (percentage >= 90) {
         award = 'Gold Trophy';
@@ -2307,7 +2367,7 @@ if (results.award === 'Silver Trophy') {
 } else if (results.award === 'Bronze Trophy') {
     mainOverlay.classList.add('achievement-bronze');
 
-} else if (results.award === 'Completion Ribbon') {
+} else if (results.award === 'Perseverance Ribbon') {
     mainOverlay.classList.add('achievement-ribbon');
 
     // Replace the trophy icon with a ribbon
@@ -2320,27 +2380,98 @@ publishReport(1);
 assessmentReportBtn.style.display = 'block';
 }
 
-        // GOLD POP-UP #2: After completing Level 2 (Mission 1 & Mission 2)
-        function showLevel2Congrats() {
-            campaignStage = 'level2Complete';
-            gameState.score += 400;
-            scoreVal.textContent = gameState.score;
-            quizOverlay.classList.remove('active');
-            showGoldCongrats(
-                "CONGRATULATIONS! LEVEL 2 COMPLETE",
-                `You investigated the cooling failure, diagnosed and contained the suspicious activity, and verified recovery! Score: ${gameState.score} PTS.`,
-                "BEGIN LEVEL 3",
-                true
-            );
-            publishReport(2);
-            overlayBtn.focus();
-        }
+        // Display Level 2 assessment results and achievement
+function showLevel2Congrats() {
 
+    // Retrieve Level 2 assessment results
+    const results = getLevel2Results();
+
+    // Determine whether the player can advance
+    campaignStage = results.passed
+        ? 'level2Complete'
+        : 'level2Retry';
+
+    // Award completion points only if the player passed
+    if (results.passed) {
+        gameState.score += 400;
+    }
+
+    scoreVal.textContent = gameState.score;
+    quizOverlay.classList.remove('active');
+
+    // Display the assessment summary
+    showGoldCongrats(
+        results.passed
+            ? "CONGRATULATIONS! LEVEL 2 PASSED"
+            : "LEVEL 2 COMPLETE - REVIEW & RETRY",
+        `Assessment: ${results.percentage.toFixed(1)}% |
+        Correct: ${results.correct}/${results.total} |
+        Incorrect: ${results.incorrect} |
+        Achievement: ${results.award} |
+        Total Points: ${gameState.score}`,
+        results.passed
+            ? "BEGIN LEVEL 3"
+            : "RETRY LEVEL 2",
+        true
+    );
+
+    // Apply achievement styling
+    if (results.award === 'Silver Trophy') {
+        mainOverlay.classList.add('achievement-silver');
+
+    } else if (results.award === 'Bronze Trophy') {
+        mainOverlay.classList.add('achievement-bronze');
+
+    } else if (results.award === 'Perseverance Ribbon') {
+        mainOverlay.classList.add('achievement-ribbon');
+
+        // Replace the trophy icon with a ribbon
+        mainOverlay.querySelector('.trophy-badge').textContent = '🎗️';
+    }
+
+    // Publish the report regardless of passing status
+    publishReport(2);
+
+    // Display the assessment report button
+    assessmentReportBtn.style.display = 'block';
+
+    overlayBtn.focus();
+}
+
+        // Allow the player to retry Level 2
+function retryLevel2() {
+
+    // Clear previous Level 2 assessment attempts
+    attempts[1] = [];
+
+    // Restore the original Level 1 score
+    gameState.score = level2StartingScore;
+    scoreVal.textContent = gameState.score;
+
+    // Reset the Mission 1 and Mission 2 investigations
+    missionInspected.clear();
+    cyberReviewed.clear();
+
+    // Hide the cybersecurity desktop
+    cyberDesktop.hidden = true;
+    document.querySelector('.play-area').classList.remove('cyber-active');
+
+    // Hide the assessment report button
+    assessmentReportBtn.style.display = 'none';
+
+    // Restart Level 2
+    startLevel2();
+}
         function startLevel2() {
             initAudio();
             startContinuousMusic();
             clearRoundBriefing();
             clearCongratsStyle();
+
+            // Save the original Level 1 score before entering Level 2
+            if (campaignStage === 'level1Complete') {
+                level2StartingScore = gameState.score;
+            }
             campaignStage = 'level2';
             gameState.isPlaying = false;
             gameState.isPaused = false;
@@ -2566,7 +2697,12 @@ assessmentReportBtn.style.display = 'block';
                 startMission2();
                 return;
             }
-            if (campaignStage === 'level2Complete') { startLevel3(); return; }
+            // Advance to Level 3 if the player passed
+            if (campaignStage === 'level2Complete') {
+                assessmentReportBtn.style.display = 'none';
+                startLevel3();
+                return;
+            }
             if (campaignStage === 'level3Intro') { startLevel3Mission(0); return; }
             if (campaignStage === 'level3MissionIntro') {
                 mainOverlay.classList.remove('active');
@@ -2582,7 +2718,12 @@ assessmentReportBtn.style.display = 'block';
                 retryLevel1Exam();
                 return;
             }
-
+            // Restart Level 2 if the player did not pass
+            if (campaignStage === 'level2Retry') {
+                assessmentReportBtn.style.display = 'none';
+                retryLevel2();
+            return;
+            }
             // Advance to Level 2 if the player passed
             if (campaignStage === 'level1Complete') {
                 assessmentReportBtn.style.display = 'none';

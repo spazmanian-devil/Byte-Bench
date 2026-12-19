@@ -140,11 +140,11 @@ The following pathways connect the game's learning activities with potential car
 
 Canada's National Occupational Classification (NOC) provides a standardized framework for researching occupations, employment requirements and career opportunities.
 
-| Occupational Group | NOC Code |
+| Occupational Group | [NOC Code](https://noc.esdc.gc.ca/) |
 | --- | --- |
-| User Support Technicians | 22221 |
-| Computer Network and Web Technicians | 22220 |
-| Cybersecurity Specialists | 21220 |
+| User Support Technicians | [22221](https://noc.esdc.gc.ca/Structure/NOCProfile?GocTemplateCulture=en-CA&code=22221&version=2026.0) |
+| Computer Network and Web Technicians | [22220](https://noc.esdc.gc.ca/Structure/NOCProfile?Code=22220&GocTemplateCulture=en-CA&Version=2026.0) |
+| Cybersecurity Specialists | [21220](https://noc.esdc.gc.ca/Structure/NOCProfile?GocTemplateCulture=en-CA&code=21220&version=2026.0) |
 
 Occupational classifications depend on actual job responsibilities rather than job titles alone.
 

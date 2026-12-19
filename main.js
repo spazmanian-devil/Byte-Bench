@@ -1878,6 +1878,9 @@ const earnedTrophies = [1, 2, 3].map(
     level => reports.get(level)?.award
 );
 
+  // Verify the actual trophies sent to the certificate
+console.log("Earned trophies:", earnedTrophies);
+
 // Generate the certificate using the earned trophies
 const image = makeCertificate(
     trainee,

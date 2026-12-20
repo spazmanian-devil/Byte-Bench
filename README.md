@@ -563,7 +563,7 @@ does not imply affiliation, sponsorship or endorsement.
 
 <p align="center">
   <strong>Legion of Defense</strong>
-  <img src="public/branding/lod-mascot-flight.png" alt="" width="90">
+  <img src="public/branding/Flying Golden Winged Lock.png" alt="" width="90">
 </p>
 
 <p align="center">

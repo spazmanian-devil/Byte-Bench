@@ -4059,7 +4059,7 @@ window.addEventListener("keydown", firstSound, { once: true });
 document.addEventListener("visibilitychange", () => {
   syncTraining();
   if (!audio) return;
-  if (document.hidden || inTraining || document.getElementById("parts-guide-dialog")?.open) audio.suspend();
+  if (document.hidden || inTraining) audio.suspend();
   else if (playing) audio.resume();
 });
 
@@ -4152,7 +4152,6 @@ partsGuideButton.addEventListener("click", () => {
   if (partsGuideDialog.open) return;
   keys.clear();
   drag = null;
-  if (playing && audio) audio.suspend().catch(() => {});
   partsGuideDialog.showModal();
   // Retain presentation position when the guide is closed and reopened.
   if (!partsGuideFrame.hasAttribute("src")) {
@@ -4165,8 +4164,5 @@ partsGuideDialog.querySelector("[data-guide-close]").addEventListener("click", (
 });
 partsGuideDialog.addEventListener("close", () => {
   keys.clear();
-  if (playing && audio && !document.hidden && !inTraining) {
-    audio.resume().catch(() => {});
-  }
   partsGuideButton.focus();
 });

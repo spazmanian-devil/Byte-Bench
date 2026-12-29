@@ -3381,6 +3381,7 @@ r.domElement.onpointerup = (e) => {
   show();
 };
 window.addEventListener("keydown", (e) => {
+  if (document.getElementById("parts-guide-dialog")?.open) return;
   if (inspecting) {
     if (e.key === "Escape") endInspection();
     return;
@@ -4060,4 +4061,108 @@ document.addEventListener("visibilitychange", () => {
   if (!audio) return;
   if (document.hidden || inTraining) audio.suspend();
   else if (playing) audio.resume();
+});
+
+// Legion of Defense: interactive Parts & Career Guide.
+// External resource is loaded on demand; the existing training iframe is unchanged.
+const partsGuideURL =
+  "https://www.canva.com/design/DAHbULTpTK8/e8AeGYU26lrEhxvG83cPvg/view";
+const partsGuideDialog = document.createElement("dialog");
+partsGuideDialog.id = "parts-guide-dialog";
+partsGuideDialog.setAttribute("aria-labelledby", "parts-guide-title");
+partsGuideDialog.innerHTML = `
+  <header>
+    <h2 id="parts-guide-title">Parts &amp; Career Guide</h2>
+    <button type="button" data-guide-close autofocus>Close guide</button>
+  </header>
+  <div class="guide-viewport">
+    <iframe title="The Parts of a Computer and Canadian Career Pathways"
+      loading="lazy" allow="fullscreen" allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+  <footer>
+    <span>Legion of Defense • Parts Guide</span>
+    <a href="${partsGuideURL}" target="_blank" rel="noopener noreferrer">
+      Open in Canva (new tab) ↗
+    </a>
+  </footer>`;
+document.body.append(partsGuideDialog);
+
+const partsGuideStyles = document.createElement("style");
+partsGuideStyles.textContent = `
+  #parts-guide-dialog {
+    box-sizing: border-box;
+    width: min(94vw, 1280px);
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 24px);
+    margin: auto;
+    padding: 12px;
+    border: 3px solid #766b8e;
+    background: #201c33;
+    color: #fff1d2;
+    font: 14px/1.45 monospace;
+    overflow: auto;
+  }
+  #parts-guide-dialog::backdrop { background: #131225d9; }
+  #parts-guide-dialog header, #parts-guide-dialog footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  #parts-guide-dialog h2 {
+    margin: 0;
+    font-size: clamp(16px, 2.4vw, 22px);
+    color: #ffd16a;
+  }
+  #parts-guide-dialog button {
+    background: #ffd16a;
+    color: #282038;
+    border: 1px solid #ffeaaf;
+    font: bold 14px monospace;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  #parts-guide-dialog button:focus-visible,
+  #parts-guide-dialog a:focus-visible { outline: 3px solid #74ead0; outline-offset: 3px; }
+  #parts-guide-dialog .guide-viewport {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 70dvh;
+    margin: 10px 0;
+    background: #12101d;
+  }
+  #parts-guide-dialog iframe {
+    width: 100%; height: 100%; display: block; border: 0;
+  }
+  #parts-guide-dialog a { color: #74ead0; }
+`;
+document.head.append(partsGuideStyles);
+
+const partsGuideFrame = partsGuideDialog.querySelector("iframe");
+const partsGuideButton = document.createElement("button");
+partsGuideButton.type = "button";
+partsGuideButton.textContent = "Parts Guide";
+partsGuideButton.setAttribute("aria-haspopup", "dialog");
+partsGuideButton.setAttribute("aria-controls", partsGuideDialog.id);
+ui("aside").append(partsGuideButton);
+
+partsGuideButton.addEventListener("click", () => {
+  if (partsGuideDialog.open) return;
+  keys.clear();
+  drag = null;
+  partsGuideDialog.showModal();
+  // Retain presentation position when the guide is closed and reopened.
+  if (!partsGuideFrame.hasAttribute("src")) {
+    partsGuideFrame.src = partsGuideURL + "?embed";
+  }
+  partsGuideDialog.querySelector("[data-guide-close]").focus();
+});
+partsGuideDialog.querySelector("[data-guide-close]").addEventListener("click", () => {
+  partsGuideDialog.close();
+});
+partsGuideDialog.addEventListener("close", () => {
+  keys.clear();
+  partsGuideButton.focus();
 });
